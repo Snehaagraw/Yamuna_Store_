@@ -261,6 +261,12 @@ function CustomerAuth() {
                 </div>
               )}
 
+              {mode === "register" && (
+                <p style={{ fontSize: "0.78rem", color: "#666", textAlign: "center", margin: "0.5rem 0 0.75rem", lineHeight: 1.4 }}>
+                  By registering, you consent under the DPDP Act to our <Link to="/terms-and-conditions" target="_blank" style={{ color: "var(--maroon)", textDecoration: "underline" }}>Terms &amp; Conditions</Link> and <Link to="/privacy-policy" target="_blank" style={{ color: "var(--maroon)", textDecoration: "underline" }}>Privacy Policy</Link>.
+                </p>
+              )}
+
               <button
                 type="submit"
                 className="auth-submit-btn"

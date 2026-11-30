@@ -334,6 +334,12 @@ function Checkout() {
           amount: finalPayableAmount,
           currency: "INR",
           customer_name: formData.name,
+          shipping_fee: shippingInfo.shippingFee,
+          items: cartItems.map((item) => ({
+            product_id: item.id,
+            size: item.size || "",
+            quantity: item.quantity,
+          })),
         });
         rzpOrderData = orderRes.data;
       } catch (orderErr) {
@@ -1102,12 +1108,12 @@ function Checkout() {
 
                   <div className="verification-text-group">
                     <div className="verification-title-row">
-                      <span className="verification-badge">🔒 DELIVERY ASSURANCE</span>
-                      <strong>Confirm Delivery &amp; Contact Purpose Only *</strong>
+                      <span className="verification-badge">🔒 DPDP &amp; STORE POLICY CONSENT</span>
+                      <strong>Confirm Delivery, Terms &amp; Refund Policy *</strong>
                     </div>
                     <p className="verification-subtext">
-                      I confirm that my delivery address and contact details are accurate.
-                      My information will strictly be used for order dispatch, safe package delivery, and shipment updates only.
+                      I confirm that my delivery and contact details are accurate, and I consent under the DPDP Act to their use strictly for dispatch and updates.
+                      I have read and agree to the <Link to="/terms-and-conditions" target="_blank" style={{ color: "var(--maroon)", textDecoration: "underline" }}>Terms</Link> and <Link to="/refund-policy" target="_blank" style={{ color: "var(--maroon)", textDecoration: "underline" }}>Refund Policy</Link> (no returns via mail; refunds &amp; exchanges require direct conversation with the owner).
                     </p>
                   </div>
                 </label>

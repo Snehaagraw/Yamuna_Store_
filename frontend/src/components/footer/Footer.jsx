@@ -129,7 +129,10 @@ function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <p>© 2026 Yamuna Store. All rights reserved.</p>
+        <p>© 2026 Yamuna Store Vrindavan. All rights reserved. · Handcrafted Devotional Atelier & Retail</p>
+        <p style={{ fontSize: "0.78rem", opacity: 0.75, marginTop: "0.35rem" }}>
+          Registered Business in Sri Vrindavan Dham, Mathura, UP — 281121 · Compliant with Consumer Protection (E-Commerce) Rules, 2020 & DPDP Act, 2023
+        </p>
       </div>
     </footer>
   );

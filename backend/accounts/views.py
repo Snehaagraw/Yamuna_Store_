@@ -142,36 +142,13 @@ class AdminLoginView(TokenObtainPairView):
 
 
 class AuthStatusCheckView(APIView):
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAdminUser]
 
     def get(self, request):
-        try:
-            admin_env_keys = [k for k in os.environ.keys() if any(x in k.lower() for x in ["admin", "pass"])]
-            users = [
-                {
-                    "username": u.username,
-                    "email": u.email,
-                    "is_staff": u.is_staff,
-                    "is_superuser": u.is_superuser,
-                    "is_active": u.is_active,
-                    "has_usable_password": u.has_usable_password(),
-                }
-                for u in User.objects.all()
-            ]
-            return Response({
-                "status": "online",
-                "version": "commit-diag-v2",
-                "admin_env_keys_found": admin_env_keys,
-                "has_admin_password_set": bool(
-                    os.getenv("ADMIN_PASSWORD")
-                    or os.getenv("admin_password")
-                    or os.getenv("ADMIN_PASS")
-                    or os.getenv("admin_pass")
-                ),
-                "users": users,
-            })
-        except Exception as e:
-            return Response({"status": "error", "message": str(e)}, status=200)
+        return Response({
+            "status": "online",
+            "message": "Authentication service is operational.",
+        })
 
 
 # -----------------------------------------------------------------------------

@@ -114,15 +114,42 @@ class OrderSerializer(serializers.ModelSerializer):
                     except Exception:
                         color_val = ""
 
+                # Server-authoritative item price lookup from Product database model
+                item_price = 0.0
+                if product_instance:
+                    item_price = float(product_instance.price)
+                    if size_name and product_instance.size_prices and size_name in product_instance.size_prices:
+                        try:
+                            sz_pr = float(product_instance.size_prices[size_name])
+                            if sz_pr > 0:
+                                item_price = sz_pr
+                        except (ValueError, TypeError):
+                            pass
+                else:
+                    try:
+                        item_price = float(item_data.get("price", 0))
+                    except (ValueError, TypeError):
+                        item_price = 0.0
+
                 validated_order_items.append({
                     "product": product_instance,
-                    "product_name": item_data.get("name") or item_data.get("product_name") or "Devotional Attire",
+                    "product_name": item_data.get("name") or (product_instance.name if product_instance else "Devotional Attire"),
                     "color": color_val,
                     "size_name": size_name or "",
-                    "price": item_data.get("price", 0),
+                    "price": item_price,
                     "quantity": quantity,
                     "image_url": item_data.get("image") or item_data.get("image_url") or "",
                 })
+
+            # Recalculate total_amount server-side from true database prices + shipping_fee
+            server_subtotal = sum(item["price"] * item["quantity"] for item in validated_order_items)
+            try:
+                server_shipping = float(validated_data.get("shipping_fee") or 0)
+            except (ValueError, TypeError):
+                server_shipping = 0.0
+
+            if server_subtotal > 0:
+                validated_data["total_amount"] = round(server_subtotal + server_shipping, 2)
 
             # Step 2: Create order record
             order = Order.objects.create(**validated_data)

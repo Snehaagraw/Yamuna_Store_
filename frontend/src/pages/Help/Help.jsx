@@ -66,11 +66,11 @@ const FAQ_DATA = [
     items: [
       {
         q: "What is your return and exchange policy?",
-        a: "We offer a 7-day return and exchange policy from the date of delivery for unworn, unused garments with original tags intact. If you require a different size or fit, our team in Vrindavan will gladly assist you.",
+        a: "We do NOT accept returns via mail or courier. Because our garments are sacred devotional wear handcrafted in Vrindavan Dham, refunds and exchanges are strictly applicable ONLY after having a direct personal conversation with the owner. The owner's direct contact numbers (+91 6397972342 / +91 8533804168) are provided on our website. Please reach out to discuss your request before sending anything.",
       },
       {
-        q: "How long does it take to receive a refund?",
-        a: "Once your return is received and inspected at our Vrindavan atelier (typically within 1–2 business days), approved refunds are credited back to your original payment method (Bank/UPI/Card) within 5 to 7 business days.",
+        q: "How are refunds processed if approved by the owner?",
+        a: "If a refund is personally approved by the owner after consultation, it is initiated back to your original payment method (UPI/Card/Bank) within 5 to 7 business days.",
       },
       {
         q: "Can I cancel my order before it ships?",

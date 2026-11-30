@@ -44,7 +44,6 @@ else:
         'api.yamunastore.com',
         '.onrender.com',
         '.railway.app',
-        '*',
     ]
 
 
@@ -242,7 +241,14 @@ CORS_ALLOW_HEADERS = list(default_headers) + [
     "expires",
 ]
 
-# Security Headers
+# Security Headers & Hardening
 SECURE_BROWSER_XSS_FILTER = True
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
+
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True

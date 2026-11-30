@@ -113,65 +113,87 @@ export default function LegalPolicies({ initialTab }) {
           {activeTab === "refund" && (
             <article className="policy-card">
               <div className="policy-card-header">
-                <span className="policy-badge">Last Updated: October 2026</span>
-                <h2>Return, Refund & Cancellation Policy</h2>
+                <span className="policy-badge">Direct Owner Consultation Policy</span>
+                <h2>Return, Refund & Exchange Policy</h2>
                 <p className="policy-card-sub">
-                  At Yamuna Store, we treat every garment as sacred seva. We want you to feel complete peace of mind with every order.
-                </p>
-              </div>
-
-              <div className="policy-section">
-                <h3>1. Return & Exchange Window (7 Days)</h3>
-                <p>
-                  Customers may request a return or exchange within <strong>7 days from the date of parcel delivery</strong> for unworn, unused garments. The item must be in its original packaging with tags intact.
-                </p>
-                <p>
-                  If you ordered an incorrect size for a Gopi Dress, Dhoti Kurta, or Kurti set, we gladly offer size exchanges subject to stock availability.
-                </p>
-              </div>
-
-              <div className="policy-section">
-                <h3>2. Damaged, Defective or Incorrect Items</h3>
-                <p>
-                  In the rare event that your package arrives damaged during transit, has a manufacturing defect, or an incorrect item was dispatched, please notify us within <strong>48 hours of delivery</strong>.
-                </p>
-                <p>
-                  You can reach our team via WhatsApp at <strong>+91 8533804168</strong> or email at <strong>agrawaljii31415@gmail.com</strong> with photos of the parcel and item. We will arrange an immediate free replacement or process a 100% full refund.
+                  Devotional clothing and temple attire handcrafted with sacred seva in Sri Vrindavan Dham.
                 </p>
               </div>
 
               <div className="policy-section highlight-box">
-                <h3>3. Refund Processing & Timelines (5–7 Business Days)</h3>
+                <h3>1. Strict Policy: No Returns via Mail / Parcel</h3>
                 <p>
-                  Once your returned package is received and inspected at our Vrindavan Dham atelier (typically within 1–2 business days of receipt):
+                  Because all our garments (Gopi dresses, dhotis, kurtas, and sacred accessories) are sanctified devotional pieces handcrafted and packed with reverence in Sri Vrindavan Dham, <strong>we do NOT accept returns sent via mail, parcel, or postal courier services</strong>.
+                </p>
+                <p>
+                  Any unsolicited parcel dispatched back to our physical store without prior direct owner authorization will not be received or acknowledged.
+                </p>
+              </div>
+
+              <div className="policy-section">
+                <h3>2. Refund & Exchange Condition: Direct Conversation with Owner</h3>
+                <p>
+                  Any refund or size exchange is <strong>strictly and exclusively applicable only after having a direct personal conversation with the owner of Yamuna Store</strong>, whose verified contact numbers are openly provided on this website:
+                </p>
+                <div className="contact-details-grid" style={{ marginTop: "1rem", marginBottom: "1rem" }}>
+                  <div className="contact-info-card" style={{ padding: "1rem" }}>
+                    <span className="contact-info-icon">📞</span>
+                    <h4>Haridas Agrawal (Owner / Proprietor)</h4>
+                    <p>
+                      Direct Call & WhatsApp:{" "}
+                      <a href="tel:+916397972342" style={{ fontWeight: 700, color: "var(--maroon)" }}>
+                        +91 6397972342
+                      </a>
+                    </p>
+                  </div>
+                  <div className="contact-info-card" style={{ padding: "1rem" }}>
+                    <span className="contact-info-icon">📱</span>
+                    <h4>Vaibhav Agrawal (Store Sevak)</h4>
+                    <p>
+                      Direct Call & WhatsApp:{" "}
+                      <a href="tel:+918533804168" style={{ fontWeight: 700, color: "var(--maroon)" }}>
+                        +91 8533804168
+                      </a>
+                    </p>
+                  </div>
+                </div>
+                <p>
+                  We are available on Call and WhatsApp <strong>7 days a week (9:00 AM – 10:00 PM IST)</strong>. Please speak directly with us so we can understand your concern and guide you on the appropriate solution.
+                </p>
+              </div>
+
+              <div className="policy-section">
+                <h3>3. Damaged or Incorrect Parcels</h3>
+                <p>
+                  If an item arrives damaged in transit or an incorrect design was dispatched, please notify the owner directly on WhatsApp (<strong>+91 6397972342</strong> / <strong>+91 8533804168</strong>) within <strong>48 hours of parcel delivery</strong> along with clear photos or an unboxing video.
+                </p>
+                <p>
+                  After personal review by the owner, we will arrange a direct replacement or an authorized 100% refund as agreed.
+                </p>
+              </div>
+
+              <div className="policy-section">
+                <h3>4. Refund Processing (When Authorized by Owner)</h3>
+                <p>
+                  In cases where a refund is mutually agreed upon and approved directly by the owner:
                 </p>
                 <ul>
                   <li>
-                    <strong>Mode of Refund:</strong> Refunds will be credited directly back to the <strong>original source of payment</strong> (Credit Card, Debit Card, Net Banking, or UPI through Razorpay). For bank wire payments, the refund will be remitted to your originating bank account.
+                    <strong>Mode of Refund:</strong> The refund will be initiated back to the <strong>original source of payment</strong> (Razorpay UPI / Net Banking / Debit or Credit Card, or originating bank account for wire transfers).
                   </li>
                   <li>
-                    <strong>Credit Timeline:</strong> Approved refunds will reflect in your bank account or payment method within <strong>5 to 7 business days</strong>, depending on your bank's clearing cycle.
+                    <strong>Credit Timeline:</strong> Once processed by our team, refunds credit to your account within <strong>5 to 7 business days</strong> depending on your bank's settlement cycle.
                   </li>
                   <li>
-                    You will receive confirmation via email / SMS as soon as the refund transaction is initiated.
+                    You will receive transaction confirmation via WhatsApp / SMS / Email.
                   </li>
                 </ul>
               </div>
 
               <div className="policy-section">
-                <h3>4. Order Cancellation Policy</h3>
+                <h3>5. Order Cancellation</h3>
                 <p>
-                  You may cancel your order at any time <strong>prior to parcel dispatch</strong> by contacting our support team or WhatsApp helpline. If payment has already been captured, a 100% full refund will be initiated immediately.
-                </p>
-                <p>
-                  Once an order has been consecrated, packed, and handed over to India Post or DHL Express, it cannot be intercepted in transit. However, you may initiate a return upon receipt as outlined in our 7-day return policy.
-                </p>
-              </div>
-
-              <div className="policy-section">
-                <h3>5. Non-Returnable Items</h3>
-                <p>
-                  Custom-tailored temple deity outfits crafted specifically to individual deity measurements and items subjected to personal wear, alteration, or perfume are non-returnable unless defective.
+                  You may cancel your order at any time <strong>prior to carrier dispatch</strong> by calling or messaging the owner directly. A 100% full refund will be processed immediately. Once a parcel is handed over to India Post, Shree Maruti Courier, or DHL Express, it cannot be intercepted in transit.
                 </p>
               </div>
             </article>

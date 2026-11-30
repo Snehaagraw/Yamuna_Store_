@@ -209,10 +209,8 @@ function ProductDetails() {
         "hasMerchantReturnPolicy": {
           "@type": "MerchantReturnPolicy",
           "applicableCountry": "IN",
-          "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
-          "merchantReturnDays": 7,
-          "returnMethod": "https://schema.org/ReturnByMail",
-          "returnFees": "https://schema.org/ReturnFeesCustomerResponsibility",
+          "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted",
+          "merchantReturnDays": 0,
           "merchantReturnLink": "https://yamunastore.com/refund-policy"
         },
         "shippingDetails": {
@@ -650,12 +648,10 @@ function ProductDetails() {
                     </div>
                   )}
 
-                  {product.origin && (
-                    <div className="spec-card">
-                      <span className="spec-label">Origin</span>
-                      <strong className="spec-value">📍 {product.origin}</strong>
-                    </div>
-                  )}
+                  <div className="spec-card">
+                    <span className="spec-label">Country of Origin</span>
+                    <strong className="spec-value">📍 {product.origin || "India (Vrindavan)"}</strong>
+                  </div>
 
                   {product.occasion && (
                     <div className="spec-card">
@@ -1007,6 +1003,10 @@ function ProductDetails() {
                         <div className="tab-spec-row">
                           <span>Shipping Calculation</span>
                           <strong>Shipping costs are transparently calculated at checkout based on total weight.</strong>
+                        </div>
+                        <div className="tab-spec-row">
+                          <span>Returns & Exchanges</span>
+                          <strong>No returns via mail. Refunds & exchanges are applicable only after direct conversation with owner (+91 6397972342).</strong>
                         </div>
                       </div>
                     </div>

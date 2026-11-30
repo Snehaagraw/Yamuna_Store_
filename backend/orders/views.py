@@ -38,10 +38,43 @@ class CreateRazorpayOrderView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
+        items_data = request.data.get("items")
+        shipping_fee = request.data.get("shipping_fee", 0)
+
+        # Server-side authoritative price calculation from database products
+        calculated_amount_paise = None
+        if isinstance(items_data, list) and len(items_data) > 0:
+            from products.models import Product
+            subtotal = 0.0
+            for item in items_data:
+                p_id = item.get("product_id") or item.get("product") or item.get("id")
+                qty = max(1, int(item.get("quantity", 1)))
+                size = (item.get("size") or "").strip()
+                if p_id:
+                    prod = Product.objects.filter(id=p_id).first()
+                    if prod:
+                        item_price = float(prod.price)
+                        if size and prod.size_prices and size in prod.size_prices:
+                            try:
+                                sz_pr = float(prod.size_prices[size])
+                                if sz_pr > 0:
+                                    item_price = sz_pr
+                            except (ValueError, TypeError):
+                                pass
+                        subtotal += (item_price * qty)
+            try:
+                ship_float = max(0.0, float(shipping_fee))
+            except (ValueError, TypeError):
+                ship_float = 0.0
+            calculated_amount_paise = int(round((subtotal + ship_float) * 100))
+
         raw_amount = request.data.get("amount")
         raw_amount_paise = request.data.get("amount_paise") or request.data.get("amountInPaise")
 
-        if raw_amount_paise is not None:
+        # Prioritize server-calculated amount from database
+        if calculated_amount_paise and calculated_amount_paise >= 100:
+            amount_in_paise = calculated_amount_paise
+        elif raw_amount_paise is not None:
             try:
                 amount_in_paise = int(raw_amount_paise)
             except (ValueError, TypeError):
