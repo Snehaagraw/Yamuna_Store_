@@ -20,6 +20,7 @@ function CustomerAuth() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [resetPhone, setResetPhone] = useState("");
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -91,6 +92,7 @@ function CustomerAuth() {
       try {
         const resp = await api.post("/api/auth/reset-password/", {
           email: identifier,
+          phone: resetPhone,
           new_password: newPassword,
         });
 
@@ -99,6 +101,7 @@ function CustomerAuth() {
         setUsername(identifier);
         setPassword("");
         setNewPassword("");
+        setResetPhone("");
       } catch (err) {
         setError(err.response?.data?.error || "Unable to reset password. Please check your credentials.");
       } finally {
@@ -242,17 +245,31 @@ function CustomerAuth() {
                   )}
                 </div>
               ) : (
-                <div className="auth-field">
-                  <label htmlFor="customer-new-password">New Password (min. 6 characters)</label>
-                  <input
-                    id="customer-new-password"
-                    type="password"
-                    placeholder="Enter new password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    required
-                  />
-                </div>
+                <>
+                  <div className="auth-field">
+                    <label htmlFor="customer-reset-phone">Registered Mobile Number (for account verification)</label>
+                    <input
+                      id="customer-reset-phone"
+                      type="tel"
+                      placeholder="e.g. 9876543210 (10 digits)"
+                      value={resetPhone}
+                      onChange={(e) => setResetPhone(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="auth-field">
+                    <label htmlFor="customer-new-password">New Password (min. 6 characters)</label>
+                    <input
+                      id="customer-new-password"
+                      type="password"
+                      placeholder="Enter new password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      required
+                    />
+                  </div>
+                </>
               )}
 
               {error && (

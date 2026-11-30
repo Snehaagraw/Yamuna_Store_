@@ -1,5 +1,5 @@
 import "./App.css";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 
 import Navbar from "./components/navbar/Navbar";
@@ -11,19 +11,51 @@ import ReviewsSection from "./components/common/ReviewsSection";
 import AboutSection from "./components/common/AboutSection";
 import Footer from "./components/footer/Footer";
 
-import Collections from "./pages/Collections/Collections";
-import About from "./pages/About/About";
-import Help from "./pages/Help/Help";
-import CustomerAuth from "./pages/CustomerAuth/CustomerAuth";
-import CustomerAccount from "./pages/CustomerAccount/CustomerAccount";
-import Checkout from "./pages/Checkout/Checkout";
-import OrderSuccess from "./pages/OrderSuccess/OrderSuccess";
-import AdminLogin from "./pages/Admin/AdminLogin";
-import AdminDashboard from "./pages/Admin/AdminDashboard";
-import ProductDetails from "./pages/ProductDetails/ProductDetails";
-import Cart from "./pages/Cart/Cart";
-import LegalPolicies from "./pages/Legal/LegalPolicies";
-import Connect from "./pages/Connect/Connect";
+// Code-split pages for faster initial mobile loading and smaller bundle size
+const Collections = lazy(() => import("./pages/Collections/Collections"));
+const About = lazy(() => import("./pages/About/About"));
+const Help = lazy(() => import("./pages/Help/Help"));
+const CustomerAuth = lazy(() => import("./pages/CustomerAuth/CustomerAuth"));
+const CustomerAccount = lazy(() => import("./pages/CustomerAccount/CustomerAccount"));
+const Checkout = lazy(() => import("./pages/Checkout/Checkout"));
+const OrderSuccess = lazy(() => import("./pages/OrderSuccess/OrderSuccess"));
+const AdminLogin = lazy(() => import("./pages/Admin/AdminLogin"));
+const AdminDashboard = lazy(() => import("./pages/Admin/AdminDashboard"));
+const ProductDetails = lazy(() => import("./pages/ProductDetails/ProductDetails"));
+const Cart = lazy(() => import("./pages/Cart/Cart"));
+const LegalPolicies = lazy(() => import("./pages/Legal/LegalPolicies"));
+const Connect = lazy(() => import("./pages/Connect/Connect"));
+
+function PageLoader() {
+  return (
+    <div
+      style={{
+        minHeight: "60vh",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "1rem",
+        color: "var(--maroon)",
+      }}
+    >
+      <div
+        style={{
+          width: "36px",
+          height: "36px",
+          border: "3px solid rgba(138, 28, 42, 0.2)",
+          borderTopColor: "var(--maroon)",
+          borderRadius: "50%",
+          animation: "spin 0.8s linear infinite",
+        }}
+      />
+      <span style={{ fontSize: "0.9rem", letterSpacing: "0.05em", opacity: 0.8 }}>
+        Loading Yamuna Store...
+      </span>
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+    </div>
+  );
+}
 
 import CartProvider from "./context/CartContext";
 import { AuthProvider } from "./context/AuthContext";
@@ -84,35 +116,37 @@ function App() {
           <CurrencyProvider>
             <CurrencyFloatingWidget />
             <div className="app">
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/collections" element={<Collections />} />
-                <Route path="/collection" element={<Navigate to="/collections" replace />} />
-                <Route path="/products" element={<Navigate to="/collections" replace />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/help" element={<Help />} />
-                <Route path="/login" element={<CustomerAuth />} />
-                <Route path="/account" element={<CustomerAccount />} />
-                <Route path="/checkout" element={<Checkout />} />
-                <Route path="/order-success/:orderNumber" element={<OrderSuccess />} />
-                <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-                <Route path="/admin/login" element={<AdminLogin />} />
-                <Route path="/admin/dashboard" element={<AdminDashboard />} />
-                <Route path="/product/:id" element={<ProductDetails />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/policies" element={<LegalPolicies />} />
-                <Route path="/refund-policy" element={<LegalPolicies initialTab="refund" />} />
-                <Route path="/shipping-policy" element={<LegalPolicies initialTab="shipping" />} />
-                <Route path="/terms-and-conditions" element={<LegalPolicies initialTab="terms" />} />
-                <Route path="/terms" element={<Navigate to="/terms-and-conditions" replace />} />
-                <Route path="/privacy-policy" element={<LegalPolicies initialTab="privacy" />} />
-                <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
-                <Route path="/contact-us" element={<Navigate to="/about" replace />} />
-                <Route path="/connect" element={<Connect />} />
-                <Route path="/links" element={<Navigate to="/connect" replace />} />
-                <Route path="/card" element={<Navigate to="/connect" replace />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/collections" element={<Collections />} />
+                  <Route path="/collection" element={<Navigate to="/collections" replace />} />
+                  <Route path="/products" element={<Navigate to="/collections" replace />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/help" element={<Help />} />
+                  <Route path="/login" element={<CustomerAuth />} />
+                  <Route path="/account" element={<CustomerAccount />} />
+                  <Route path="/checkout" element={<Checkout />} />
+                  <Route path="/order-success/:orderNumber" element={<OrderSuccess />} />
+                  <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+                  <Route path="/admin/login" element={<AdminLogin />} />
+                  <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                  <Route path="/product/:id" element={<ProductDetails />} />
+                  <Route path="/cart" element={<Cart />} />
+                  <Route path="/policies" element={<LegalPolicies />} />
+                  <Route path="/refund-policy" element={<LegalPolicies initialTab="refund" />} />
+                  <Route path="/shipping-policy" element={<LegalPolicies initialTab="shipping" />} />
+                  <Route path="/terms-and-conditions" element={<LegalPolicies initialTab="terms" />} />
+                  <Route path="/terms" element={<Navigate to="/terms-and-conditions" replace />} />
+                  <Route path="/privacy-policy" element={<LegalPolicies initialTab="privacy" />} />
+                  <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
+                  <Route path="/contact-us" element={<Navigate to="/about" replace />} />
+                  <Route path="/connect" element={<Connect />} />
+                  <Route path="/links" element={<Navigate to="/connect" replace />} />
+                  <Route path="/card" element={<Navigate to="/connect" replace />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </Suspense>
             </div>
           </CurrencyProvider>
         </CartProvider>

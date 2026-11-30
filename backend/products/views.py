@@ -210,7 +210,13 @@ class ProductViewSet(viewsets.ModelViewSet):
 class ReviewViewSet(viewsets.ModelViewSet):
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
-    permission_classes = [permissions.AllowAny]
+
+    def get_permissions(self):
+        # Public can view reviews and submit feedback
+        if self.action in ["list", "retrieve", "create"]:
+            return [permissions.AllowAny()]
+        # Only staff/admins can edit, feature, or delete reviews
+        return [permissions.IsAdminUser()]
 
     def get_queryset(self):
         qs = Review.objects.all()
@@ -225,7 +231,33 @@ class ReviewViewSet(viewsets.ModelViewSet):
         return qs.order_by("-created_at")
 
     def perform_create(self, serializer):
-        serializer.save(is_verified=True)
+        user = self.request.user if self.request.user and self.request.user.is_authenticated else None
+        product = serializer.validated_data.get("product")
+        reviewer_name = serializer.validated_data.get("user_name") or ""
+
+        # Check if reviewer has purchased this item in an existing paid order
+        is_verified_purchase = False
+        try:
+            from orders.models import Order
+            if user:
+                is_verified_purchase = Order.objects.filter(
+                    customer=user,
+                    items__product=product,
+                    payment_status="Paid"
+                ).exists()
+            elif reviewer_name:
+                is_verified_purchase = Order.objects.filter(
+                    customer_name__iexact=reviewer_name,
+                    items__product=product,
+                    payment_status="Paid"
+                ).exists()
+        except Exception:
+            is_verified_purchase = False
+
+        serializer.save(
+            user=user,
+            is_verified=is_verified_purchase
+        )
 
 
 def dynamic_sitemap_xml(request):

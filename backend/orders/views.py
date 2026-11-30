@@ -184,6 +184,55 @@ class VerifyRazorpayPaymentView(APIView):
         }, status=status.HTTP_200_OK)
 
 
+class RazorpayWebhookView(APIView):
+    """
+    Direct Server-to-Server Razorpay Webhook Endpoint
+    POST /api/orders/webhook/ or /api/razorpay-webhook/
+    Guarantees that orders are reliably marked as Paid even if the customer's
+    mobile browser tab closes before the redirect completes.
+    """
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        webhook_signature = request.headers.get("X-Razorpay-Signature") or request.META.get("HTTP_X_RAZORPAY_SIGNATURE", "")
+        webhook_secret = (os.getenv("RAZORPAY_WEBHOOK_SECRET") or os.getenv("RAZORPAY_KEY_SECRET", "")).strip()
+
+        if not webhook_signature or not webhook_secret:
+            return Response({"error": "Missing signature or secret key"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Verify HMAC-SHA256 signature of request payload
+        payload_bytes = request.body
+        expected_sig = hmac.new(webhook_secret.encode("utf-8"), payload_bytes, hashlib.sha256).hexdigest()
+
+        if not hmac.compare_digest(expected_sig, webhook_signature):
+            return Response({"error": "Invalid webhook signature"}, status=status.HTTP_400_BAD_REQUEST)
+
+        event = request.data.get("event")
+        payload = request.data.get("payload", {})
+
+        # Handle successful payment events
+        if event in ["payment.captured", "order.paid"]:
+            payment_entity = payload.get("payment", {}).get("entity", {})
+            rzp_order_id = payment_entity.get("order_id") or payload.get("order", {}).get("entity", {}).get("id")
+            payment_id = payment_entity.get("id")
+            notes = payment_entity.get("notes", {})
+            order_number = notes.get("order_number")
+
+            target_order = None
+            if order_number:
+                target_order = Order.objects.filter(order_number=order_number).first()
+            if not target_order and rzp_order_id:
+                target_order = Order.objects.filter(transaction_id=rzp_order_id).first()
+
+            if target_order and target_order.payment_status != "Paid":
+                target_order.payment_status = "Paid"
+                target_order.transaction_id = payment_id or target_order.transaction_id
+                target_order.payment_method = "Razorpay (Webhook Captured)"
+                target_order.save()
+
+        return Response({"status": "received", "event": event}, status=status.HTTP_200_OK)
+
+
 class OrderViewSet(viewsets.ModelViewSet):
     serializer_class = OrderSerializer
 

@@ -323,10 +323,15 @@ class CustomerProfileView(APIView):
 
 class CustomerResetPasswordView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [AuthRateThrottle]
 
     def post(self, request):
-        identifier = request.data.get("email", "").strip() or request.data.get("username", "").strip()
-        new_password = request.data.get("new_password", "").strip() or request.data.get("password", "").strip()
+        import re
+        from .models import CustomerAddress
+
+        identifier = (request.data.get("email") or request.data.get("username") or "").strip()
+        new_password = (request.data.get("new_password") or request.data.get("password") or "").strip()
+        phone_input = (request.data.get("phone") or "").strip()
 
         if not identifier or not new_password:
             return Response(
@@ -340,17 +345,60 @@ class CustomerResetPasswordView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # Lookup strictly by username or email (never by first_name)
         user = (
             User.objects.filter(username__iexact=identifier).first()
             or User.objects.filter(email__iexact=identifier).first()
-            or User.objects.filter(first_name__iexact=identifier).first()
         )
 
         if not user:
             return Response(
-                {"error": "No account found matching this email or username."},
+                {"error": "No customer account found matching this email or username."},
                 status=status.HTTP_404_NOT_FOUND,
             )
+
+        # Administrative and staff accounts must NEVER be reset via customer endpoint
+        if user.is_staff or user.is_superuser:
+            return Response(
+                {"error": "Administrative accounts cannot be reset via customer self-service. Please contact the system administrator."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        # Account ownership verification via registered phone number
+        user_known_phones = []
+        user_addr = getattr(user, "address", None)
+        if user_addr and user_addr.phone:
+            user_known_phones.append(user_addr.phone)
+
+        # Also check past orders
+        try:
+            from orders.models import Order
+            past_orders = Order.objects.filter(
+                Q(customer=user) | (Q(customer__isnull=True) & Q(customer_email__iexact=user.email))
+            ).values_list("customer_phone", flat=True)[:5]
+            user_known_phones.extend([p for p in past_orders if p])
+        except Exception:
+            pass
+
+        # If account has known phone numbers on record, verify input
+        if user_known_phones:
+            if not phone_input:
+                return Response(
+                    {"error": "Please enter your registered mobile number for account verification."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            clean_input = re.sub(r"\D", "", phone_input)[-10:]
+            matched = any(
+                clean_input and re.sub(r"\D", "", p)[-10:] == clean_input
+                for p in user_known_phones
+            )
+
+            if not matched:
+                return Response(
+                    {"error": "The mobile number provided does not match our records for this account. For assistance, please contact store support directly on WhatsApp (+91 8533804168)."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
         user.set_password(new_password)
         user.save()

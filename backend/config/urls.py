@@ -5,12 +5,18 @@ from django.http import JsonResponse
 from django.urls import include, path
 
 def custom_500(request):
-    exc_type, exc_value, _ = sys.exc_info()
+    from django.conf import settings
+    if settings.DEBUG:
+        exc_type, exc_value, _ = sys.exc_info()
+        return JsonResponse({
+            "error": "Server Error (500)",
+            "exception_type": str(exc_type),
+            "exception_value": str(exc_value),
+            "traceback": traceback.format_exc(),
+        }, status=500)
     return JsonResponse({
         "error": "Server Error (500)",
-        "exception_type": str(exc_type),
-        "exception_value": str(exc_value),
-        "traceback": traceback.format_exc(),
+        "message": "An unexpected error occurred. Please try again or contact support.",
     }, status=500)
 
 handler500 = custom_500
