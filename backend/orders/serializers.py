@@ -1,7 +1,39 @@
+import hashlib
+import hmac
+import os
 from django.db import transaction
 from rest_framework import serializers
 from .models import Order, OrderItem
 from products.models import Product
+
+
+def resolve_product_unit_price(product, size_name=""):
+    """
+    Compute the authoritative selling unit price for a product & optional size
+    from database records, mirroring frontend CartContext discount handling.
+    """
+    if not product:
+        return 0.0
+
+    size_key = (size_name or "").strip()
+    raw_price = float(product.price or 0)
+
+    if size_key and product.size_prices and size_key in product.size_prices:
+        try:
+            sz_pr = float(product.size_prices[size_key])
+            if sz_pr > 0:
+                raw_price = sz_pr
+        except (ValueError, TypeError):
+            pass
+
+    disc = float(getattr(product, "discount_percent", 0) or 0)
+    orig_val = getattr(product, "original_price", None)
+    orig = float(orig_val) if orig_val is not None else None
+
+    if disc > 0 and orig and raw_price >= orig:
+        raw_price = round(orig * (1.0 - disc / 100.0))
+
+    return max(0.0, float(raw_price))
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -78,7 +110,14 @@ class OrderSerializer(serializers.ModelSerializer):
             validated_order_items = []
             for item_data in items_data:
                 raw_product_id = item_data.get("product_id") or item_data.get("product")
-                quantity = int(item_data.get("quantity", 1))
+                try:
+                    quantity = int(item_data.get("quantity", 1))
+                except (ValueError, TypeError):
+                    raise serializers.ValidationError("Invalid item quantity.")
+
+                if quantity < 1:
+                    raise serializers.ValidationError("Item quantity must be at least 1.")
+
                 size_name = item_data.get("size")
 
                 # If size not directly in item_data, check if included in name e.g. "Gopi Dress (M)"
@@ -87,6 +126,14 @@ class OrderSerializer(serializers.ModelSerializer):
                         size_name = item_data.get("name").split("(")[-1].split(")")[0].strip()
                     except Exception:
                         size_name = None
+
+                color_val = (item_data.get("color") or "").strip()
+                # If color not provided, check if in name e.g. "Gopi Dress · Color: Red · Size: S"
+                if not color_val and item_data.get("name") and "Color:" in item_data.get("name"):
+                    try:
+                        color_val = item_data.get("name").split("Color:")[-1].split("·")[0].split("(")[0].strip()
+                    except Exception:
+                        color_val = ""
 
                 product_instance = None
                 if raw_product_id:
@@ -98,6 +145,16 @@ class OrderSerializer(serializers.ModelSerializer):
                                 f"Sorry, '{product_instance.name}' is currently out of stock."
                             )
 
+                        if color_val and getattr(product_instance, "color_inventory", None):
+                            for c_key, c_status in product_instance.color_inventory.items():
+                                if (
+                                    c_key.strip().lower() == color_val.lower()
+                                    and str(c_status).strip().lower() == "out of stock"
+                                ):
+                                    raise serializers.ValidationError(
+                                        f"Sorry, '{product_instance.name}' ({color_val}) is currently out of stock."
+                                    )
+
                         if size_name and product_instance.size_inventory:
                             current_size_stock = int(product_instance.size_inventory.get(size_name, 0))
                             if current_size_stock < quantity:
@@ -106,28 +163,12 @@ class OrderSerializer(serializers.ModelSerializer):
                                     f"Only {current_size_stock} available, but {quantity} requested."
                                 )
 
-                color_val = item_data.get("color") or ""
-                # If color not provided, check if in name e.g. "Gopi Dress · Color: Red · Size: S"
-                if not color_val and item_data.get("name") and "Color:" in item_data.get("name"):
-                    try:
-                        color_val = item_data.get("name").split("Color:")[-1].split("·")[0].split("(")[0].strip()
-                    except Exception:
-                        color_val = ""
-
                 # Server-authoritative item price lookup from Product database model
-                item_price = 0.0
                 if product_instance:
-                    item_price = float(product_instance.price)
-                    if size_name and product_instance.size_prices and size_name in product_instance.size_prices:
-                        try:
-                            sz_pr = float(product_instance.size_prices[size_name])
-                            if sz_pr > 0:
-                                item_price = sz_pr
-                        except (ValueError, TypeError):
-                            pass
+                    item_price = resolve_product_unit_price(product_instance, size_name)
                 else:
                     try:
-                        item_price = float(item_data.get("price", 0))
+                        item_price = max(0.0, float(item_data.get("price", 0)))
                     except (ValueError, TypeError):
                         item_price = 0.0
 
@@ -141,15 +182,46 @@ class OrderSerializer(serializers.ModelSerializer):
                     "image_url": item_data.get("image") or item_data.get("image_url") or "",
                 })
 
-            # Recalculate total_amount server-side from true database prices + shipping_fee
+            # Recalculate total_amount server-side from true database prices + non-negative shipping_fee
             server_subtotal = sum(item["price"] * item["quantity"] for item in validated_order_items)
             try:
-                server_shipping = float(validated_data.get("shipping_fee") or 0)
+                server_shipping = max(0.0, float(validated_data.get("shipping_fee") or 0))
             except (ValueError, TypeError):
                 server_shipping = 0.0
 
+            validated_data["shipping_fee"] = round(server_shipping, 2)
             if server_subtotal > 0:
                 validated_data["total_amount"] = round(server_subtotal + server_shipping, 2)
+
+            # Payment status integrity: prevent non-staff clients from forging "Paid" orders
+            is_staff_user = bool(request and request.user and request.user.is_authenticated and request.user.is_staff)
+            if not is_staff_user and validated_data.get("payment_status") == "Paid":
+                tx_id = (validated_data.get("transaction_id") or "").strip()
+                rzp_order_id = (self.initial_data.get("razorpay_order_id") or "").strip()
+                rzp_signature = (self.initial_data.get("razorpay_signature") or "").strip()
+                key_secret = os.getenv("RAZORPAY_KEY_SECRET", "").strip()
+
+                verified_paid = False
+                if rzp_order_id and rzp_signature and tx_id and key_secret:
+                    msg = f"{rzp_order_id}|{tx_id}".encode("utf-8")
+                    expected_sig = hmac.new(key_secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()
+                    if not hmac.compare_digest(expected_sig, rzp_signature):
+                        raise serializers.ValidationError("Razorpay payment signature verification failed.")
+                    verified_paid = True
+                elif tx_id.startswith("pay_"):
+                    try:
+                        from .views import get_razorpay_client
+                        client, _, _ = get_razorpay_client()
+                        if client:
+                            rzp_payment = client.payment.fetch(tx_id)
+                            if rzp_payment.get("status") in ("captured", "authorized"):
+                                verified_paid = True
+                    except Exception:
+                        verified_paid = False
+
+                if not verified_paid:
+                    validated_data["payment_status"] = "Pending Verification"
+                    validated_data["order_status"] = "Pending"
 
             # Step 2: Create order record
             order = Order.objects.create(**validated_data)

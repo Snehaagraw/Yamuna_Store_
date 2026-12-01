@@ -208,6 +208,12 @@ class CustomerRegisterView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        if len(password) < 6:
+            return Response(
+                {"error": "Password should be at least 6 characters long."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         if User.objects.filter(username__iexact=username).exists():
             return Response(
                 {"error": "An account with this username already exists."},
@@ -380,25 +386,35 @@ class CustomerResetPasswordView(APIView):
         except Exception:
             pass
 
-        # If account has known phone numbers on record, verify input
-        if user_known_phones:
-            if not phone_input:
-                return Response(
-                    {"error": "Please enter your registered mobile number for account verification."},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-
-            clean_input = re.sub(r"\D", "", phone_input)[-10:]
-            matched = any(
-                clean_input and re.sub(r"\D", "", p)[-10:] == clean_input
-                for p in user_known_phones
+        # Never allow unverified password reset if account has no registered phone on record
+        if not user_known_phones:
+            return Response(
+                {
+                    "error": (
+                        "No verified mobile number is linked to this account yet. "
+                        "For account protection, please contact Yamuna Store support on WhatsApp (+91 8533804168) to recover your password."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
-            if not matched:
-                return Response(
-                    {"error": "The mobile number provided does not match our records for this account. For assistance, please contact store support directly on WhatsApp (+91 8533804168)."},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
+        if not phone_input:
+            return Response(
+                {"error": "Please enter your registered mobile number for account verification."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        clean_input = re.sub(r"\D", "", phone_input)[-10:]
+        matched = len(clean_input) >= 7 and any(
+            len(re.sub(r"\D", "", p)[-10:]) >= 7 and re.sub(r"\D", "", p)[-10:] == clean_input
+            for p in user_known_phones
+        )
+
+        if not matched:
+            return Response(
+                {"error": "The mobile number provided does not match our records for this account. For assistance, please contact store support directly on WhatsApp (+91 8533804168)."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         user.set_password(new_password)
         user.save()

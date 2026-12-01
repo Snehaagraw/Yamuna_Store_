@@ -225,7 +225,14 @@ function Checkout() {
   };
 
   // Submit Order Helper
-  const submitOrderToBackend = async ({ paymentMethodName, paymentStatus, transactionId, orderStatus }) => {
+  const submitOrderToBackend = async ({
+    paymentMethodName,
+    paymentStatus,
+    transactionId,
+    orderStatus,
+    razorpayOrderId,
+    razorpaySignature,
+  }) => {
     const fullPhone = `${formData.dialCode.trim()} ${formData.phone.trim()}`.trim();
 
     const payload = {
@@ -246,6 +253,8 @@ function Checkout() {
       payment_status: paymentStatus,
       order_status: orderStatus || (paymentStatus === "Paid" ? "Confirmed" : "Pending"),
       transaction_id: transactionId || "",
+      ...(razorpayOrderId ? { razorpay_order_id: razorpayOrderId } : {}),
+      ...(razorpaySignature ? { razorpay_signature: razorpaySignature } : {}),
       items: cartItems.map((item) => ({
         product_id: item.id,
         name: [
@@ -381,6 +390,8 @@ function Checkout() {
                 paymentMethodName: chosenMethodLabel,
                 paymentStatus: "Paid",
                 transactionId: rzpResponse.razorpay_payment_id || "",
+                razorpayOrderId: rzpResponse.razorpay_order_id || "",
+                razorpaySignature: rzpResponse.razorpay_signature || "",
               });
             } else {
               setError("Payment verification signature mismatch. Please contact Yamuna Store support.");
@@ -412,7 +423,7 @@ function Checkout() {
   const handleApplyCoupon = (e) => {
     e.preventDefault();
     if (!couponCode.trim()) return;
-    setCouponMessage("Radhe Radhe! Coupon code verified — wholesale discounts applied.");
+    setCouponMessage("No online promo discounts are currently active. For temple/bulk wholesale rates, call +91 6397972342.");
   };
 
   if (!isCustomerLoggedIn || cartItems.length === 0) {

@@ -10,7 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Order
-from .serializers import OrderSerializer
+from .serializers import OrderSerializer, resolve_product_unit_price
 
 try:
     import razorpay
@@ -48,19 +48,15 @@ class CreateRazorpayOrderView(APIView):
             subtotal = 0.0
             for item in items_data:
                 p_id = item.get("product_id") or item.get("product") or item.get("id")
-                qty = max(1, int(item.get("quantity", 1)))
+                try:
+                    qty = max(1, int(item.get("quantity", 1)))
+                except (ValueError, TypeError):
+                    qty = 1
                 size = (item.get("size") or "").strip()
                 if p_id:
                     prod = Product.objects.filter(id=p_id).first()
                     if prod:
-                        item_price = float(prod.price)
-                        if size and prod.size_prices and size in prod.size_prices:
-                            try:
-                                sz_pr = float(prod.size_prices[size])
-                                if sz_pr > 0:
-                                    item_price = sz_pr
-                            except (ValueError, TypeError):
-                                pass
+                        item_price = resolve_product_unit_price(prod, size)
                         subtotal += (item_price * qty)
             try:
                 ship_float = max(0.0, float(shipping_fee))

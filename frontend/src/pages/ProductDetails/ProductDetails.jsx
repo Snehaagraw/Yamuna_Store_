@@ -210,7 +210,6 @@ function ProductDetails() {
           "@type": "MerchantReturnPolicy",
           "applicableCountry": "IN",
           "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted",
-          "merchantReturnDays": 0,
           "merchantReturnLink": "https://yamunastore.com/refund-policy"
         },
         "shippingDetails": {

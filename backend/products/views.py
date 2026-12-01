@@ -233,19 +233,19 @@ class ReviewViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         user = self.request.user if self.request.user and self.request.user.is_authenticated else None
         product = serializer.validated_data.get("product")
-        reviewer_name = serializer.validated_data.get("user_name") or ""
+        reviewer_name = serializer.validated_data.get("name") or ""
 
         # Check if reviewer has purchased this item in an existing paid order
         is_verified_purchase = False
         try:
             from orders.models import Order
-            if user:
+            if user and product:
                 is_verified_purchase = Order.objects.filter(
                     customer=user,
                     items__product=product,
                     payment_status="Paid"
                 ).exists()
-            elif reviewer_name:
+            elif reviewer_name and product:
                 is_verified_purchase = Order.objects.filter(
                     customer_name__iexact=reviewer_name,
                     items__product=product,
@@ -254,9 +254,16 @@ class ReviewViewSet(viewsets.ModelViewSet):
         except Exception:
             is_verified_purchase = False
 
+        # Only staff can mark a review as featured on creation
+        is_featured_allowed = (
+            bool(serializer.validated_data.get("is_featured", False))
+            if (user and user.is_staff)
+            else False
+        )
+
         serializer.save(
-            user=user,
-            is_verified=is_verified_purchase
+            is_verified=is_verified_purchase,
+            is_featured=is_featured_allowed
         )
 
 
