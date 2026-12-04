@@ -210,7 +210,20 @@ function AdminAddProduct({
         ? { ...productToEdit.color_inventory }
         : {}
     );
-    const existingImgs = productToEdit.images || [];
+    const existingImgs = (productToEdit.images || []).map((img, idx) => {
+      let cleanColor = String(img.color || "").trim();
+      if (cleanColor.startsWith("[")) {
+        try {
+          const parsed = JSON.parse(cleanColor);
+          if (Array.isArray(parsed)) {
+            cleanColor = String(parsed[idx] ?? parsed[0] ?? "").trim();
+          }
+        } catch {
+          // ignore malformed string
+        }
+      }
+      return { ...img, color: cleanColor };
+    });
 
     setExistingImages(existingImgs);
     const initColors = {};

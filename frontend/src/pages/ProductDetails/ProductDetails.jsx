@@ -10,6 +10,22 @@ import ProductImageZoom from "../../components/product/ProductImageZoom";
 
 import "./ProductDetails.css";
 
+const resolveImageColor = (img, imgIndex, productColors = []) => {
+  const raw = String(img?.color || "").trim();
+  if (raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return String(parsed[imgIndex] ?? parsed[0] ?? "").trim();
+      }
+    } catch {
+      // ignore malformed json
+    }
+  }
+  if (raw) return raw;
+  return productColors[imgIndex] ? String(productColors[imgIndex]).trim() : "";
+};
+
 const checkColorOutOfStock = (productObj, colorName) => {
   if (!productObj?.color_inventory || !colorName) return false;
   const inv = productObj.color_inventory;
@@ -109,10 +125,14 @@ function ProductDetails() {
       // Auto-focus matching image for available color if present
       const imgs = product.images || [];
       const matchedIdx = imgs.findIndex(
-        (img) => img.color && img.color.toLowerCase() === availableColor.toLowerCase()
+        (img, idx) =>
+          resolveImageColor(img, idx, product.colors).toLowerCase() ===
+          availableColor.trim().toLowerCase()
       );
       if (matchedIdx >= 0) {
         setSelectedImage(matchedIdx);
+      } else {
+        setSelectedImage(0);
       }
     } else {
       setSelectedColor("");
@@ -297,9 +317,11 @@ function ProductDetails() {
   const handleSelectColor = (colorName, colorIndex) => {
     setSelectedColor(colorName);
     const imgs = product?.images || [];
+    const target = colorName.trim().toLowerCase();
     // 1) Find image with matching color
     const matchedIdx = imgs.findIndex(
-      (img) => img.color && img.color.toLowerCase() === colorName.toLowerCase()
+      (img, idx) =>
+        resolveImageColor(img, idx, product?.colors || []).toLowerCase() === target
     );
     if (matchedIdx >= 0) {
       setSelectedImage(matchedIdx);
@@ -313,10 +335,13 @@ function ProductDetails() {
     setSelectedImage(imgIndex);
     const imgs = product?.images || [];
     const clickedImg = imgs[imgIndex];
-    if (clickedImg?.color) {
-      setSelectedColor(clickedImg.color);
-    } else if (product?.colors && product.colors[imgIndex]) {
-      setSelectedColor(product.colors[imgIndex]);
+    const resolved = resolveImageColor(clickedImg, imgIndex, product?.colors || []);
+    if (resolved) {
+      // Match the exact color label in product.colors if present
+      const exactColor = (product?.colors || []).find(
+        (c) => c.trim().toLowerCase() === resolved.toLowerCase()
+      );
+      setSelectedColor(exactColor || resolved);
     }
   };
 
@@ -479,27 +504,30 @@ function ProductDetails() {
               {images.length > 1 && (
                 <div className="product-details-thumbnails-wrapper">
                   <div className="product-details-thumbnails">
-                    {images.map((image, index) => (
-                      <button
-                        type="button"
-                        key={image.id || index}
-                        className={
-                          selectedImage === index
-                            ? "product-thumbnail active"
-                            : "product-thumbnail"
-                        }
-                        onClick={() => handleThumbnailClick(index)}
-                        aria-label={`View photo ${index + 1}`}
-                      >
-                        <img
-                          src={image.image}
-                          alt={`${product.name} view ${index + 1}`}
-                        />
-                        {image.color && (
-                          <span className="thumbnail-color-tag">{image.color}</span>
-                        )}
-                      </button>
-                    ))}
+                    {images.map((image, index) => {
+                      const imgColorLabel = resolveImageColor(image, index, product.colors || []);
+                      return (
+                        <button
+                          type="button"
+                          key={image.id || index}
+                          className={
+                            selectedImage === index
+                              ? "product-thumbnail active"
+                              : "product-thumbnail"
+                          }
+                          onClick={() => handleThumbnailClick(index)}
+                          aria-label={`View photo ${index + 1}`}
+                        >
+                          <img
+                            src={image.image}
+                            alt={`${product.name} view ${index + 1}`}
+                          />
+                          {imgColorLabel && (
+                            <span className="thumbnail-color-tag">{imgColorLabel}</span>
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
                   <span className="thumbnails-counter">
                     Photo {selectedImage + 1} of {images.length}
@@ -688,10 +716,9 @@ function ProductDetails() {
                       // Optional thumbnail preview of the dress for this color
                       const colorImg =
                         images.find(
-                          (img) =>
-                            img.color &&
-                            img.color.trim().toLowerCase() ===
-                              color.trim().toLowerCase()
+                          (img, imgIdx) =>
+                            resolveImageColor(img, imgIdx, product.colors || []).toLowerCase() ===
+                            color.trim().toLowerCase()
                         )?.image ||
                         (images[index]?.image ? images[index].image : null);
 

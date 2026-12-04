@@ -217,22 +217,51 @@ class ProductSerializer(serializers.ModelSerializer):
 
         if "image_colors" in data:
             raw_colors = data.get("image_colors")
+            parsed_colors = []
             if isinstance(raw_colors, str):
-                try:
-                    parsed = json.loads(raw_colors)
-                    data["image_colors"] = parsed if isinstance(parsed, list) else [str(parsed).strip()]
-                except Exception:
-                    data["image_colors"] = [c.strip() for c in raw_colors.split(",") if c.strip()]
+                raw_str = raw_colors.strip()
+                if raw_str:
+                    try:
+                        parsed = json.loads(raw_str)
+                        parsed_colors = parsed if isinstance(parsed, list) else [str(parsed).strip()]
+                    except Exception:
+                        parsed_colors = [c.strip() for c in raw_str.split(",") if c.strip()]
             elif isinstance(raw_colors, list):
-                data["image_colors"] = [str(c).strip() for c in raw_colors]
+                for item in raw_colors:
+                    s_item = str(item).strip()
+                    if s_item.startswith("["):
+                        try:
+                            inner = json.loads(s_item)
+                            if isinstance(inner, list):
+                                parsed_colors.extend(str(c).strip() for c in inner)
+                                continue
+                        except Exception:
+                            pass
+                    parsed_colors.append(s_item)
+            data["image_colors"] = parsed_colors
 
         if "existing_image_colors" in data:
             raw_exist = data.get("existing_image_colors")
             if isinstance(raw_exist, str):
                 try:
-                    data["existing_image_colors"] = json.loads(raw_exist)
+                    raw_exist = json.loads(raw_exist)
                 except Exception:
-                    data["existing_image_colors"] = {}
+                    raw_exist = {}
+            if isinstance(raw_exist, dict):
+                cleaned_exist = {}
+                for k, v in raw_exist.items():
+                    s_val = str(v or "").strip()
+                    if s_val.startswith("["):
+                        try:
+                            parsed_v = json.loads(s_val)
+                            if isinstance(parsed_v, list):
+                                s_val = str(parsed_v[0]).strip() if parsed_v else ""
+                        except Exception:
+                            pass
+                    cleaned_exist[k] = s_val
+                data["existing_image_colors"] = cleaned_exist
+            else:
+                data["existing_image_colors"] = {}
 
         for field_name in ["colors", "sizes"]:
             val = data.get(field_name)
@@ -447,6 +476,32 @@ class ProductSerializer(serializers.ModelSerializer):
         cat, _ = Category.objects.get_or_create(name=target_str, defaults={"section": section_val})
         return cat
 
+    def _sanitize_single_color(self, raw_val):
+        import json
+        val = str(raw_val or "").strip()
+        if val.startswith("["):
+            try:
+                parsed = json.loads(val)
+                if isinstance(parsed, list):
+                    return str(parsed[0]).strip() if parsed else ""
+            except Exception:
+                pass
+        return val
+
+    def _attach_product_images(self, product, image_files, image_colors, colors_list):
+        for idx, image_file in enumerate(image_files):
+            c_val = ""
+            if idx < len(image_colors) and image_colors[idx]:
+                c_val = self._sanitize_single_color(image_colors[idx])
+            elif idx < len(colors_list) and colors_list[idx]:
+                c_val = self._sanitize_single_color(colors_list[idx])
+
+            ProductImage.objects.create(
+                product=product,
+                image=image_file,
+                color=c_val
+            )
+
     def create(self, validated_data):
         image_files = validated_data.pop(
             "image_files",
@@ -477,18 +532,7 @@ class ProductSerializer(serializers.ModelSerializer):
             **validated_data
         )
 
-        for idx, image_file in enumerate(image_files):
-            c_val = ""
-            if idx < len(image_colors) and image_colors[idx]:
-                c_val = str(image_colors[idx]).strip()
-            elif idx < len(colors_list) and colors_list[idx]:
-                c_val = str(colors_list[idx]).strip()
-
-            ProductImage.objects.create(
-                product=product,
-                image=image_file,
-                color=c_val
-            )
+        self._attach_product_images(product, image_files, image_colors, colors_list)
 
         return product
 
@@ -540,22 +584,13 @@ class ProductSerializer(serializers.ModelSerializer):
         if existing_image_colors:
             for img_id_str, c_val in existing_image_colors.items():
                 if str(img_id_str).isdigit():
-                    ProductImage.objects.filter(product=instance, id=int(img_id_str)).update(color=str(c_val).strip())
+                    ProductImage.objects.filter(product=instance, id=int(img_id_str)).update(
+                        color=self._sanitize_single_color(c_val)
+                    )
 
         colors_list = instance.colors or []
 
-        for idx, image_file in enumerate(image_files):
-            c_val = ""
-            if idx < len(image_colors) and image_colors[idx]:
-                c_val = str(image_colors[idx]).strip()
-            elif idx < len(colors_list) and colors_list[idx]:
-                c_val = str(colors_list[idx]).strip()
-
-            ProductImage.objects.create(
-                product=instance,
-                image=image_file,
-                color=c_val
-            )
+        self._attach_product_images(instance, image_files, image_colors, colors_list)
 
         return instance
 

@@ -83,3 +83,35 @@ class AccessoriesSectionTests(APITestCase):
         self.assertEqual(list_res.status_code, status.HTTP_200_OK)
         self.assertEqual(len(list_res.data), 1)
         self.assertEqual(list_res.data[0]["name"], "Cotton Mala Jholi")
+
+    def test_multipart_image_colors_json_array_unwraps_per_image(self):
+        import io
+        import json
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        def make_img(name):
+            buf = io.BytesIO()
+            Image.new("RGB", (10, 10), color="red").save(buf, format="PNG")
+            return SimpleUploadedFile(name, buf.getvalue(), content_type="image/png")
+
+        self.client.force_authenticate(user=self.admin)
+        res = self.client.post(
+            "/api/products/",
+            {
+                "name": "Multi-Color Patka",
+                "section": "accessories",
+                "category": "Patkas",
+                "description": "Sacred cotton patka.",
+                "price": "250",
+                "colors": json.dumps(["Pink", "Black"]),
+                "image_colors": json.dumps(["Pink", "Black"]),
+                "image_files": [make_img("p1.png"), make_img("p2.png")],
+            },
+            format="multipart",
+        )
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        imgs = res.data["images"]
+        self.assertEqual(len(imgs), 2)
+        self.assertEqual(imgs[0]["color"], "Pink")
+        self.assertEqual(imgs[1]["color"], "Black")
