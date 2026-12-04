@@ -6,6 +6,7 @@ SECTION_CHOICES = [
     ("women", "Women"),
     ("men", "Men"),
     ("kids", "Kids"),
+    ("accessories", "Accessories"),
 ]
 
 

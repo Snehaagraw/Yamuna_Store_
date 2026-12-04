@@ -476,6 +476,13 @@ function AdminProducts({
           >
             Kids' ({products.filter((p) => p.section === "kids").length})
           </button>
+          <button
+            type="button"
+            className={`admin-cat-section-tab ${activeSectionFilter === "accessories" ? "active" : ""}`}
+            onClick={() => setActiveSectionFilter("accessories")}
+          >
+            Accessories ({products.filter((p) => p.section === "accessories").length})
+          </button>
         </div>
       )}
 
@@ -549,6 +556,8 @@ function AdminProducts({
                             ? "Men"
                             : sec === "kids"
                             ? "Kids"
+                            : sec === "accessories"
+                            ? "Accessories"
                             : "Women"}
                         </span>
                         {product.category}

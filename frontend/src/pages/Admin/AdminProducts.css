@@ -792,6 +792,12 @@
   border: 1px solid rgba(74, 20, 140, 0.2);
 }
 
+.cat-section-pill.section-accessories {
+  background: rgba(217, 119, 6, 0.1);
+  color: #92400e;
+  border: 1px solid rgba(180, 83, 9, 0.25);
+}
+
 /* Inline Weight Quick-Edit on Admin Product Card */
 .admin-product-weight-row {
   display: flex;

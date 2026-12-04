@@ -106,3 +106,28 @@ export function IconKidsAttire({ className = "", size = 22, ...props }) {
     </svg>
   );
 }
+
+// 5. Devotional Accessories: Sacred Potli Bag / Mala Jholi Motif
+export function IconAccessories({ className = "", size = 22, ...props }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M8.5 7.5c0-2.5 1.6-4.5 3.5-4.5s3.5 2 3.5 4.5" />
+      <path d="M7.5 8h9l1 3.5H6.5L7.5 8z" />
+      <path d="M6.5 11.5C5 13.8 4.8 17.5 6.5 19.5c1.4 1.6 3.5 2 5.5 2s4.1-.4 5.5-2c1.7-2 1.5-5.7 0-8" />
+      <path d="M9.5 11.5h5" />
+      <circle cx="12" cy="16" r="1.4" />
+    </svg>
+  );
+}

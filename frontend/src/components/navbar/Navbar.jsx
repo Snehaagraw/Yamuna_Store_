@@ -8,6 +8,7 @@ import {
   IconWomensAttire,
   IconMensAttire,
   IconKidsAttire,
+  IconAccessories,
 } from "../common/SacredIcons";
 
 
@@ -83,6 +84,9 @@ function Navbar() {
   );
   const kidsCategories = categories.filter(
     (c) => normalizeSection(c.section) === "kids"
+  );
+  const accessoriesCategories = categories.filter(
+    (c) => normalizeSection(c.section) === "accessories"
   );
 
   // Close mobile menu whenever route changes
@@ -250,6 +254,42 @@ function Navbar() {
                     </li>
                   </ul>
                 </div>
+
+                {/* Column 4: Accessories */}
+                <div className="mega-column">
+                  <div className="mega-column-header">
+                    <span className="mega-icon"><IconAccessories size={18} /></span>
+                    <Link
+                      to="/collections?section=accessories"
+                      className="mega-title-link"
+                      onClick={() => setIsDropdownHovered(false)}
+                    >
+                      Accessories
+                    </Link>
+                  </div>
+                  <ul className="mega-category-list">
+                    {accessoriesCategories.map((cat) => (
+                      <li key={cat.id}>
+                        <Link
+                          to={`/collections?section=accessories&category=${encodeURIComponent(
+                            cat.name
+                          )}`}
+                          onClick={() => setIsDropdownHovered(false)}
+                        >
+                          {cat.name}
+                        </Link>
+                      </li>
+                    ))}
+                    <li className="mega-view-all">
+                      <Link
+                        to="/collections?section=accessories"
+                        onClick={() => setIsDropdownHovered(false)}
+                      >
+                        All Accessories →
+                      </Link>
+                    </li>
+                  </ul>
+                </div>
               </div>
 
               {/* Mega Dropdown Footer Banner */}
@@ -379,6 +419,14 @@ function Navbar() {
               >
                 <span>
                   <IconKidsAttire size={16} /> Kids' Attire
+                </span>
+              </Link>
+              <Link
+                to="/collections?section=accessories"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                <span>
+                  <IconAccessories size={16} /> Accessories
                 </span>
               </Link>
             </div>

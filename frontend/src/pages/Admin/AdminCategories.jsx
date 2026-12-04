@@ -125,7 +125,7 @@ function AdminCategories() {
       );
 
       setIsAddModalOpen(false);
-      showSuccess(`Category "${response.data.name}" added successfully to ${formSection === "men" ? "Men's" : formSection === "kids" ? "Kids'" : "Women's"} section.`);
+      showSuccess(`Category "${response.data.name}" added successfully to ${formSection === "men" ? "Men's" : formSection === "kids" ? "Kids'" : formSection === "accessories" ? "Accessories" : "Women's"} section.`);
       fetchCategories();
     } catch (err) {
       console.error("Error creating category:", err);
@@ -306,6 +306,13 @@ function AdminCategories() {
         >
           Kids' ({categories.filter((c) => c.section === "kids").length})
         </button>
+        <button
+          type="button"
+          className={`admin-cat-section-tab ${activeSectionFilter === "accessories" ? "active" : ""}`}
+          onClick={() => setActiveSectionFilter("accessories")}
+        >
+          Accessories ({categories.filter((c) => c.section === "accessories").length})
+        </button>
       </div>
 
       <div className="admin-categories-table-card">
@@ -353,6 +360,8 @@ function AdminCategories() {
                           ? "Men"
                           : sectionKey === "kids"
                           ? "Kids"
+                          : sectionKey === "accessories"
+                          ? "Accessories"
                           : "Women"}
                       </span>
                     </td>
@@ -472,9 +481,10 @@ function AdminCategories() {
                     <option value="women">Women's Section</option>
                     <option value="men">Men's Section</option>
                     <option value="kids">Kids' Section</option>
+                    <option value="accessories">Accessories (Unisex)</option>
                   </select>
                   <small className="category-field-hint">
-                    Select which department (Women's, Men's, or Kids') this category belongs to.
+                    Select which department (Women's, Men's, Kids', or Accessories) this category belongs to.
                   </small>
                 </div>
 
@@ -596,6 +606,7 @@ function AdminCategories() {
                     <option value="women">Women's Section</option>
                     <option value="men">Men's Section</option>
                     <option value="kids">Kids' Section</option>
+                    <option value="accessories">Accessories (Unisex)</option>
                   </select>
                   <small className="category-field-hint">
                     Change the department this category belongs to.

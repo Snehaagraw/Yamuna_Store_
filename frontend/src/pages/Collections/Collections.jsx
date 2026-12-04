@@ -10,6 +10,7 @@ import {
   IconWomensAttire,
   IconMensAttire,
   IconKidsAttire,
+  IconAccessories,
 } from "../../components/common/SacredIcons";
 
 import "./Collections.css";
@@ -19,6 +20,7 @@ const SUBSECTIONS = [
   { key: "women", label: "Women's Attire", icon: <IconWomensAttire size={22} />, tag: "Gopi Dresses, Sarees, Kurtis" },
   { key: "men", label: "Men's Attire", icon: <IconMensAttire size={22} />, tag: "Dhoti Kurtas & Vedic Sets" },
   { key: "kids", label: "Kids' Attire", icon: <IconKidsAttire size={22} />, tag: "Little Devotees" },
+  { key: "accessories", label: "Accessories", icon: <IconAccessories size={22} />, tag: "Patkas, Bags, Mala Jholis" },
 ];
 
 const HERO_CONTENT = {
@@ -70,6 +72,18 @@ const HERO_CONTENT = {
     subtitle:
       "Comfortable, breathable, and auspicious traditional attire thoughtfully crafted for holy festivals, temple visits, and family ceremonies.",
   },
+  accessories: {
+    eyebrow: "॥ श्री यमुना कृपा ॥ · UNISEX DEVOTIONAL ACCESSORIES",
+    title: (
+      <>
+        Sacred Patkas
+        <br />
+        <em>&amp; Mala Jholis.</em>
+      </>
+    ),
+    subtitle:
+      "Unisex devotional essentials including handcrafted patkas, japa mala jholis, cotton cloth bags, and temple accessories consecrated in Sri Vrindavan Dham.",
+  },
 };
 
 
@@ -114,7 +128,7 @@ function Collections() {
 
   // Read URL params
   const rawSectionParam = searchParams.get("section")?.toLowerCase();
-  const initialSection = ["women", "men", "kids"].includes(rawSectionParam)
+  const initialSection = ["women", "men", "kids", "accessories"].includes(rawSectionParam)
     ? rawSectionParam
     : "all";
 
@@ -171,7 +185,7 @@ function Collections() {
   // Sync state if URL search params change externally (e.g. Navbar click)
   useEffect(() => {
     const secParam = searchParams.get("section")?.toLowerCase();
-    if (["women", "men", "kids"].includes(secParam)) {
+    if (["women", "men", "kids", "accessories"].includes(secParam)) {
       setActiveSection(secParam);
     } else {
       setActiveSection("all");
@@ -239,7 +253,7 @@ function Collections() {
 
   // Calculate product counts per Sub-Section
   const sectionCounts = useMemo(() => {
-    const counts = { all: products.length, women: 0, men: 0, kids: 0 };
+    const counts = { all: products.length, women: 0, men: 0, kids: 0, accessories: 0 };
     products.forEach((p) => {
       const sec = getProductSection(p);
       if (counts[sec] !== undefined) {
@@ -260,10 +274,11 @@ function Collections() {
     if (activeSection === "women") sectionTitle = "Women's Sacred Attire & Gopi Dresses";
     else if (activeSection === "men") sectionTitle = "Men's Traditional Dhoti Kurtas & Vedic Sets";
     else if (activeSection === "kids") sectionTitle = "Kids' Devotional Clothing";
+    else if (activeSection === "accessories") sectionTitle = "Devotional Accessories, Patkas & Mala Jholis";
 
     const catSuffix =
       activeCategory &&
-      !["all", "all women's", "all men's", "all kids'"].includes(activeCategory.toLowerCase())
+      !["all", "all women's", "all men's", "all kids'", "all accessories"].includes(activeCategory.toLowerCase())
         ? ` - ${activeCategory}`
         : "";
 
@@ -302,6 +317,8 @@ function Collections() {
         ? "All Men's"
         : currentSec === "kids"
         ? "All Kids'"
+        : currentSec === "accessories"
+        ? "All Accessories"
         : "All Pieces";
 
     return [firstPill, ...list];

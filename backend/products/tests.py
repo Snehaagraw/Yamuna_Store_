@@ -48,3 +48,38 @@ class ReviewSecurityTests(APITestCase):
         self.client.force_authenticate(user=self.admin)
         res = self.client.delete(f"/api/reviews/{self.review.id}/")
         self.assertEqual(res.status_code, status.HTTP_204_NO_CONTENT)
+
+
+class AccessoriesSectionTests(APITestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(
+            username="admin_acc",
+            email="admin_acc@yamunastore.com",
+            password="adminpassword123",
+        )
+
+    def test_accessories_category_and_product_filter(self):
+        self.client.force_authenticate(user=self.admin)
+        cat_res = self.client.post("/api/categories/", {
+            "name": "Mala Jholis",
+            "section": "accessories",
+            "is_active": True,
+        }, format="json")
+        self.assertEqual(cat_res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(cat_res.data["section"], "accessories")
+
+        prod_res = self.client.post("/api/products/", {
+            "name": "Cotton Mala Jholi",
+            "section": "accessories",
+            "category": "Mala Jholis",
+            "description": "Handcrafted cotton japa mala jholi.",
+            "price": 180,
+            "stock_status": "In Stock",
+        }, format="json")
+        self.assertEqual(prod_res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(prod_res.data["section"], "accessories")
+
+        list_res = self.client.get("/api/products/?section=accessories")
+        self.assertEqual(list_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(list_res.data), 1)
+        self.assertEqual(list_res.data[0]["name"], "Cotton Mala Jholi")

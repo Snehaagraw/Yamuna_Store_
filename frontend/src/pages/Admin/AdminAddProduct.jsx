@@ -970,12 +970,13 @@ function AdminAddProduct({
                 <option value="women">Women's Collection</option>
                 <option value="men">Men's Collection</option>
                 <option value="kids">Kids' Collection</option>
+                <option value="accessories">Accessories (Unisex)</option>
               </select>
             </div>
 
             <div className="admin-form-group">
               <label htmlFor="product-category">
-                Category ({formData.section === "men" ? "Men's" : formData.section === "kids" ? "Kids'" : "Women's"}) *
+                Category ({formData.section === "men" ? "Men's" : formData.section === "kids" ? "Kids'" : formData.section === "accessories" ? "Accessories" : "Women's"}) *
               </label>
 
               <select
