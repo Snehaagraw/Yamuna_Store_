@@ -490,14 +490,6 @@ function ProductDetails() {
                 src={selectedImageUrl}
                 alt={product.name}
                 zoomScale={2.5}
-                badges={
-                  (product.is_new_collection || product.is_best_seller) && (
-                    <div className="product-details-badges">
-                      {product.is_new_collection && <span>New Collection</span>}
-                      {product.is_best_seller && <span>Best Seller</span>}
-                    </div>
-                  )
-                }
               />
 
               {/* Thumbnails Row */}
@@ -516,15 +508,13 @@ function ProductDetails() {
                               : "product-thumbnail"
                           }
                           onClick={() => handleThumbnailClick(index)}
-                          aria-label={`View photo ${index + 1}`}
+                          title={imgColorLabel ? `View ${imgColorLabel}` : `View photo ${index + 1}`}
+                          aria-label={imgColorLabel ? `View ${imgColorLabel} photo ${index + 1}` : `View photo ${index + 1}`}
                         >
                           <img
                             src={image.image}
                             alt={`${product.name} view ${index + 1}`}
                           />
-                          {imgColorLabel && (
-                            <span className="thumbnail-color-tag">{imgColorLabel}</span>
-                          )}
                         </button>
                       );
                     })}
@@ -550,24 +540,32 @@ function ProductDetails() {
 
             {/* RIGHT COLUMN: Product Information & Buying Options */}
             <div className="product-details-info">
-              {/* Category Eyebrow & Stock Pill */}
+              {/* Category Eyebrow, Collection Badges & Stock Pill */}
               <div className="product-meta-header">
                 <span className="product-category-eyebrow">
                   VRINDAVAN DHAM · {product.category || "DEVOTIONAL WEAR"}
                 </span>
 
-                <span
-                  className={`product-stock-pill ${
-                    isOutOfStock ? "out-of-stock" : "in-stock"
-                  }`}
-                >
-                  <span className="stock-dot" />
-                  {isOutOfStock
-                    ? "Out of Stock"
-                    : selectedSizeStock !== undefined && selectedSizeStock <= 5
-                    ? `Only ${selectedSizeStock} Left!`
-                    : "In Stock · Ready to Dispatch"}
-                </span>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                  {product.is_new_collection && (
+                    <span className="product-info-tag">New Collection</span>
+                  )}
+                  {product.is_best_seller && (
+                    <span className="product-info-tag is-bestseller">Best Seller</span>
+                  )}
+                  <span
+                    className={`product-stock-pill ${
+                      isOutOfStock ? "out-of-stock" : "in-stock"
+                    }`}
+                  >
+                    <span className="stock-dot" />
+                    {isOutOfStock
+                      ? "Out of Stock"
+                      : selectedSizeStock !== undefined && selectedSizeStock <= 5
+                      ? `Only ${selectedSizeStock} Left!`
+                      : "In Stock · Ready to Dispatch"}
+                  </span>
+                </div>
               </div>
 
               {/* Product Title */}

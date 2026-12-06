@@ -136,39 +136,6 @@ function ProductCard({ product, onClick }) {
           </div>
         )}
 
-        {/* Status & Merchandising Badges */}
-        <div className="product-badges">
-          {product.discount_label && !isOutOfStock && (
-            <span className="product-badge badge-special-offer" title={product.discount_label}>
-              {product.discount_label}
-            </span>
-          )}
-          {hasDiscount && !isOutOfStock && (
-            <span className="product-badge badge-discount">{discountPercent}% OFF</span>
-          )}
-          {isOutOfStock && (
-            <span className="product-badge badge-sold-out">Sold Out</span>
-          )}
-          {someColorsOutOfStock && !isOutOfStock && (
-            <span
-              className="product-badge badge-some-out"
-              style={{
-                background: "#d97706",
-                color: "#ffffff",
-                boxShadow: "0 2px 6px rgba(217, 119, 6, 0.35)",
-              }}
-            >
-              Some Prints Sold Out
-            </span>
-          )}
-          {isNewCollection && !isOutOfStock && (
-            <span className="product-badge badge-new">New Arrival</span>
-          )}
-          {isBestSeller && !isOutOfStock && (
-            <span className="product-badge badge-bestseller">Best Seller</span>
-          )}
-        </div>
-
         {/* Quick Details Hover CTA */}
         <div className="product-card-cta" aria-hidden="true">
           <span>{isOutOfStock ? "View Item" : "View Details →"}</span>
@@ -180,9 +147,21 @@ function ProductCard({ product, onClick }) {
           {categoryName && (
             <p className="product-category">{categoryName}</p>
           )}
-          {product.fabric && (
-            <span className="product-fabric-tag">{product.fabric}</span>
-          )}
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "4px", flexWrap: "wrap", justifyContent: "flex-end" }}>
+            {isNewCollection && !isOutOfStock && (
+              <span className="product-fabric-tag" style={{ background: "rgba(114, 38, 63, 0.08)", color: "var(--maroon)", fontWeight: 700 }}>
+                New
+              </span>
+            )}
+            {isBestSeller && !isOutOfStock && (
+              <span className="product-fabric-tag" style={{ background: "#fef3c7", color: "#92400e", fontWeight: 700 }}>
+                Best Seller
+              </span>
+            )}
+            {product.fabric && (
+              <span className="product-fabric-tag">{product.fabric}</span>
+            )}
+          </div>
         </div>
 
         <h3 className="product-name" title={product.name}>
