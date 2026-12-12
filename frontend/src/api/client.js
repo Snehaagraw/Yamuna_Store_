@@ -30,6 +30,18 @@ api.interceptors.request.use(
       }
     }
 
+    // 0. Never attach stale Authorization headers to auth login/register/reset/ping endpoints
+    const isPublicAuthRequest =
+      url.includes("/api/auth/login") ||
+      url.includes("/api/auth/customer-login") ||
+      url.includes("/api/auth/register") ||
+      url.includes("/api/auth/reset-password") ||
+      url.includes("/api/ping");
+
+    if (isPublicAuthRequest) {
+      return config;
+    }
+
     // 1. Admin endpoints
     const isAdminEndpoint =
       url.includes("/api/auth/customers") ||
@@ -114,7 +126,10 @@ api.interceptors.response.use(
       if (
         customerRefresh &&
         !originalRequest._retry &&
-        !originalRequest.url?.includes("/api/auth/token/refresh/")
+        !originalRequest.url?.includes("/api/auth/token/refresh/") &&
+        !originalRequest.url?.includes("/api/auth/login") &&
+        !originalRequest.url?.includes("/api/auth/customer-login") &&
+        !originalRequest.url?.includes("/api/auth/register")
       ) {
         try {
           originalRequest._retry = true;

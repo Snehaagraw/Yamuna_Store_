@@ -77,6 +77,9 @@ def _get_render_env(*keys):
 
 class AdminLoginSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
+        from django.db import close_old_connections
+        close_old_connections()
+
         raw_uname = _clean_str(attrs.get("username", ""))
         raw_pass = attrs.get("password", "")
 
