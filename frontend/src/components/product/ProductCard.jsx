@@ -54,7 +54,23 @@ function ProductCard({ product, onClick }) {
   const someColorsOutOfStock =
     hasColors && !allColorsOutOfStock && product.colors.some((c) => isColorOutOfStock(c));
 
-  const isOutOfStock = isDirectlyOutOfStock || allColorsOutOfStock;
+  const isSizeOutOfStock = (sizeName) => {
+    if (!product.size_inventory || !sizeName) return false;
+    const inv = product.size_inventory;
+    const key = Object.keys(inv).find(
+      (k) => k.trim().toLowerCase() === sizeName.trim().toLowerCase()
+    );
+    if (!key) return false;
+    return Number(inv[key]) <= 0;
+  };
+
+  const hasSizes = Boolean(product.sizes && product.sizes.length > 0);
+  const allSizesOutOfStock =
+    hasSizes && product.sizes.every((sz) => isSizeOutOfStock(sz));
+  const someSizesOutOfStock =
+    hasSizes && !allSizesOutOfStock && product.sizes.some((sz) => isSizeOutOfStock(sz));
+
+  const isOutOfStock = isDirectlyOutOfStock || allColorsOutOfStock || allSizesOutOfStock;
 
   const sizePricesList =
     product.size_prices && typeof product.size_prices === "object"
@@ -217,7 +233,7 @@ function ProductCard({ product, onClick }) {
           </div>
           {isOutOfStock ? (
             <span className="product-stock-tag out">Out of Stock</span>
-          ) : someColorsOutOfStock ? (
+          ) : someColorsOutOfStock || someSizesOutOfStock ? (
             <span
               className="product-stock-tag some-out"
               style={{
@@ -231,7 +247,7 @@ function ProductCard({ product, onClick }) {
                 letterSpacing: "0.02em",
               }}
             >
-              Limited Prints
+              {someColorsOutOfStock ? "Limited Prints" : "Limited Sizes"}
             </span>
           ) : hasDiscount ? (
             <span

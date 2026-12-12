@@ -170,6 +170,7 @@ function AdminProducts({
     useState(null);
   const [activeSectionFilter, setActiveSectionFilter] =
     useState("all");
+  const prevSizeStockRef = useRef({});
 
   const handleSaveInlineWeight = async (product) => {
     const newWeight = (inlineWeightValue || "").trim();
@@ -350,6 +351,85 @@ function AdminProducts({
         )
       );
       alert("Failed to update print stock status on server. Please try again.");
+    } finally {
+      setUpdatingStockId(null);
+    }
+  };
+
+  const handleToggleSizeStock = async (product, sizeName) => {
+    const inv = { ...(product.size_inventory || {}) };
+    const sizeKey =
+      Object.keys(inv).find(
+        (k) => k.trim().toLowerCase() === sizeName.trim().toLowerCase()
+      ) || sizeName;
+
+    const currentRaw = inv[sizeKey];
+    const isCurrentlyOut = currentRaw !== undefined && Number(currentRaw) <= 0;
+
+    const memKey = `${product.id}-${sizeName}`;
+    if (!isCurrentlyOut) {
+      const prevNum = currentRaw !== undefined && Number(currentRaw) > 0 ? Number(currentRaw) : 10;
+      prevSizeStockRef.current[memKey] = prevNum;
+      inv[sizeKey] = 0;
+    } else {
+      inv[sizeKey] = prevSizeStockRef.current[memKey] || 10;
+    }
+
+    const sizesList = product.sizes || [];
+    const allSizesOut =
+      sizesList.length > 0 &&
+      sizesList.every((sz) => {
+        const k =
+          Object.keys(inv).find(
+            (x) => x.trim().toLowerCase() === sz.trim().toLowerCase()
+          ) || sz;
+        return inv[k] !== undefined && Number(inv[k]) <= 0;
+      });
+
+    let newStockStatus = product.stock_status;
+    if (allSizesOut) {
+      newStockStatus = "Out of Stock";
+    } else if (isCurrentlyOut && product.stock_status === "Out of Stock") {
+      newStockStatus = "In Stock";
+    }
+
+    const token = localStorage.getItem("admin_access_token");
+    if (!token) {
+      alert("Your admin session has expired. Please log in again.");
+      return;
+    }
+
+    setUpdatingStockId(`${product.id}-size-${sizeName}`);
+
+    // Instant optimistic UI update
+    setProducts((prev) =>
+      prev.map((p) =>
+        p.id === product.id
+          ? { ...p, size_inventory: inv, stock_status: newStockStatus }
+          : p
+      )
+    );
+
+    try {
+      await api.patch(
+        `/api/products/${product.id}/`,
+        { size_inventory: inv, stock_status: newStockStatus },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+    } catch (err) {
+      console.error("Failed to update size stock status:", err);
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.id === product.id
+            ? {
+                ...p,
+                size_inventory: product.size_inventory,
+                stock_status: product.stock_status,
+              }
+            : p
+        )
+      );
+      alert("Failed to update size stock status on server. Please try again.");
     } finally {
       setUpdatingStockId(null);
     }
@@ -722,14 +802,20 @@ function AdminProducts({
                   {product.sizes &&
                     product.sizes.length > 0 && (
                       <div className="admin-product-sizes">
-                        <strong>Sizes & Stock:</strong>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+                          <strong>Sizes & Stock:</strong>
+                          <span style={{ fontSize: "10.5px", color: "var(--maroon)", opacity: 0.8 }}>⚡ Click to toggle stock</span>
+                        </div>
 
                         <div className="admin-product-size-list">
                           {product.sizes.map((size, index) => {
+                            const inv = product.size_inventory || {};
+                            const sizeKey = Object.keys(inv).find(
+                              (k) => k.trim().toLowerCase() === size.trim().toLowerCase()
+                            );
                             const stock =
-                              product.size_inventory &&
-                              product.size_inventory[size] !== undefined
-                                ? Number(product.size_inventory[size])
+                              sizeKey !== undefined
+                                ? Number(inv[sizeKey])
                                 : null;
                             const customPrice =
                               product.size_prices &&
@@ -745,28 +831,33 @@ function AdminProducts({
                                 ? product.size_weights[size].trim()
                                 : null;
                             const isSoldOut = stock !== null && stock <= 0;
+                            const isUpdating = updatingStockId === `${product.id}-size-${size}`;
 
                             return (
-                              <span
+                              <button
                                 key={`${size}-${index}`}
-                                className={`admin-product-size-tag ${
-                                  isSoldOut ? "sold-out" : ""
+                                type="button"
+                                className={`admin-product-size-tag admin-size-toggle-btn ${
+                                  isSoldOut ? "sold-out" : "in-stock"
                                 }`}
-                                style={
-                                  isSoldOut
-                                    ? {
-                                        background: "rgba(180, 40, 40, 0.1)",
-                                        color: "#b02020",
-                                        borderColor: "rgba(180, 40, 40, 0.3)",
-                                      }
-                                    : {}
-                                }
+                                onClick={() => handleToggleSizeStock(product, size)}
+                                disabled={isUpdating}
+                                title={`Click to instantly mark size ${size} as ${
+                                  isSoldOut ? "In Stock" : "Out of Stock (0 pcs)"
+                                }`}
                               >
-                                {size}
-                                {customPrice !== null ? ` · ₹${customPrice}` : ""}
-                                {stock !== null ? ` (${stock} pcs)` : ""}
-                                {customWeight ? ` · ⚖️ ${customWeight}` : ""}
-                              </span>
+                                <span className={`status-dot ${isSoldOut ? "red" : "green"}`} />
+                                <span>{size}</span>
+                                {customPrice !== null && <span>· ₹{customPrice}</span>}
+                                {isSoldOut ? (
+                                  <small style={{ color: "#dc2626", fontWeight: 700 }}>(Sold Out)</small>
+                                ) : (
+                                  <small style={{ color: "#166534", opacity: 0.8 }}>
+                                    ({stock !== null ? `${stock} pcs` : "In Stock"})
+                                  </small>
+                                )}
+                                {customWeight && <span>· ⚖️ {customWeight}</span>}
+                              </button>
                             );
                           })}
                         </div>

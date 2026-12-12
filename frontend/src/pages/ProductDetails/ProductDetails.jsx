@@ -297,10 +297,21 @@ function ProductDetails() {
   const isSelectedColorOutOfStock =
     Boolean(selectedColor) && isColorOutOfStock(selectedColor);
 
+  const hasSizes = Boolean(product?.sizes && product.sizes.length > 0);
+  const allSizesOutOfStock =
+    hasSizes &&
+    product.sizes.every(
+      (sz) =>
+        product.size_inventory &&
+        product.size_inventory[sz] !== undefined &&
+        Number(product.size_inventory[sz]) <= 0
+    );
+
   const isOutOfStock =
     !product ||
     product.stock_status === "Out of Stock" ||
     allColorsOutOfStock ||
+    allSizesOutOfStock ||
     isSelectedSizeOutOfStock ||
     isSelectedColorOutOfStock;
 
@@ -882,6 +893,8 @@ function ProductDetails() {
                 >
                   {allColorsOutOfStock
                     ? "All Prints Sold Out"
+                    : allSizesOutOfStock
+                    ? "All Sizes Sold Out"
                     : isSelectedColorOutOfStock
                     ? "Selected Print Sold Out"
                     : isSelectedSizeOutOfStock

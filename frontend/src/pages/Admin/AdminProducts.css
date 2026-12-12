@@ -344,15 +344,68 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 3px 8px;
+  gap: 5px;
+  padding: 4px 9px;
   min-width: 26px;
   border: 1px solid rgba(157, 116, 49, 0.35);
   background: rgba(247, 233, 201, 0.45);
   color: #5d1e34;
   font-family: inherit;
-  font-size: 10px;
-  font-weight: 500;
-  border-radius: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.admin-size-toggle-btn {
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.admin-size-toggle-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+.admin-size-toggle-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.admin-size-toggle-btn.in-stock {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.admin-size-toggle-btn.in-stock:hover:not(:disabled) {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.admin-size-toggle-btn.sold-out {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.admin-size-toggle-btn.sold-out:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.admin-size-toggle-btn .status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.admin-size-toggle-btn .status-dot.green {
+  background: #22c55e;
+}
+
+.admin-size-toggle-btn .status-dot.red {
+  background: #ef4444;
 }
 
 /* =========================================================

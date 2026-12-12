@@ -770,6 +770,14 @@ function AdminAddProduct({
         "size_inventory",
         JSON.stringify(finalSizeInventory)
       );
+
+      // If all sizes are marked 0 pcs (Out of Stock), also set overall stock_status to Out of Stock
+      if (
+        sizesArray.length > 0 &&
+        sizesArray.every((sz) => Number(finalSizeInventory[sz]) <= 0)
+      ) {
+        data.set("stock_status", "Out of Stock");
+      }
       data.append(
         "size_prices",
         JSON.stringify(finalSizePrices)
@@ -1661,6 +1669,53 @@ function AdminAddProduct({
                             >
                               pcs
                             </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const curr =
+                                  sizeInventory[sz] !== undefined
+                                    ? Number(sizeInventory[sz])
+                                    : 10;
+                                setSizeInventory((prev) => ({
+                                  ...prev,
+                                  [sz]: curr > 0 ? 0 : 10,
+                                }));
+                              }}
+                              style={{
+                                marginLeft: "4px",
+                                padding: "3px 7px",
+                                fontSize: "10px",
+                                fontWeight: 700,
+                                borderRadius: "4px",
+                                cursor: "pointer",
+                                border:
+                                  sizeInventory[sz] !== undefined &&
+                                  Number(sizeInventory[sz]) <= 0
+                                    ? "1px solid #fecaca"
+                                    : "1px solid #bbf7d0",
+                                background:
+                                  sizeInventory[sz] !== undefined &&
+                                  Number(sizeInventory[sz]) <= 0
+                                    ? "#fef2f2"
+                                    : "#f0fdf4",
+                                color:
+                                  sizeInventory[sz] !== undefined &&
+                                  Number(sizeInventory[sz]) <= 0
+                                    ? "#b91c1c"
+                                    : "#15803d",
+                              }}
+                              title={`Click to mark size ${sz} as ${
+                                sizeInventory[sz] !== undefined &&
+                                Number(sizeInventory[sz]) <= 0
+                                  ? "In Stock (10 pcs)"
+                                  : "Out of Stock (0 pcs)"
+                              }`}
+                            >
+                              {sizeInventory[sz] !== undefined &&
+                              Number(sizeInventory[sz]) <= 0
+                                ? "Out of Stock"
+                                : "In Stock"}
+                            </button>
                           </div>
 
                           {/* Weight Input */}
