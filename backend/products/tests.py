@@ -115,3 +115,32 @@ class AccessoriesSectionTests(APITestCase):
         self.assertEqual(len(imgs), 2)
         self.assertEqual(imgs[0]["color"], "Pink")
         self.assertEqual(imgs[1]["color"], "Black")
+
+
+class SitemapTests(APITestCase):
+    def setUp(self):
+        self.category = Category.objects.create(name="Gopi Dresses", section="women", is_active=True)
+        self.product = Product.objects.create(
+            name="Vrindavan Cotton Kurta",
+            section="men",
+            category=self.category,
+            price=950,
+        )
+
+    def test_dynamic_sitemap_returns_valid_xml_with_live_routes_and_products(self):
+        import xml.etree.ElementTree as ET
+
+        for endpoint in ("/sitemap.xml", "/api/sitemap.xml"):
+            res = self.client.get(endpoint)
+            self.assertEqual(res.status_code, status.HTTP_200_OK)
+            self.assertIn("application/xml", res["Content-Type"])
+
+            root = ET.fromstring(res.content)
+            ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+            locs = [el.text for el in root.findall("sm:url/sm:loc", ns)]
+
+            self.assertIn("https://yamunastore.com/", locs)
+            self.assertIn("https://yamunastore.com/collections?section=accessories", locs)
+            self.assertIn("https://yamunastore.com/collections?section=women&category=Gopi+Dresses", locs)
+            self.assertIn(f"https://yamunastore.com/product/{self.product.id}", locs)
+            self.assertNotIn("https://yamunastore.com/our-story", locs)

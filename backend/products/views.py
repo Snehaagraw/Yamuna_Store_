@@ -4,6 +4,8 @@ import threading
 import cloudinary.uploader
 
 from datetime import datetime
+from urllib.parse import urlencode
+from xml.sax.saxutils import escape
 from django.http import HttpResponse
 from django.db.models import Count, Q
 from rest_framework import permissions, status, viewsets
@@ -270,50 +272,58 @@ class ReviewViewSet(viewsets.ModelViewSet):
 def dynamic_sitemap_xml(request):
     """
     Dynamically generate XML sitemap for search engines covering all active products,
-    categories, and core store pages.
+    active categories, section pages, and core store pages.
     """
     base_url = "https://yamunastore.com"
     today = datetime.now().strftime("%Y-%m-%d")
 
     static_routes = [
         {"loc": f"{base_url}/", "priority": "1.0", "changefreq": "daily"},
-        {"loc": f"{base_url}/collections", "priority": "0.9", "changefreq": "daily"},
-        {"loc": f"{base_url}/our-story", "priority": "0.7", "changefreq": "monthly"},
-        {"loc": f"{base_url}/lookbook", "priority": "0.7", "changefreq": "monthly"},
-        {"loc": f"{base_url}/visit-atelier", "priority": "0.7", "changefreq": "monthly"},
-        {"loc": f"{base_url}/contact", "priority": "0.6", "changefreq": "monthly"},
+        {"loc": f"{base_url}/collections", "priority": "0.95", "changefreq": "daily"},
+        {"loc": f"{base_url}/collections?section=women", "priority": "0.9", "changefreq": "daily"},
+        {"loc": f"{base_url}/collections?section=men", "priority": "0.9", "changefreq": "daily"},
+        {"loc": f"{base_url}/collections?section=kids", "priority": "0.85", "changefreq": "daily"},
+        {"loc": f"{base_url}/collections?section=accessories", "priority": "0.85", "changefreq": "daily"},
+        {"loc": f"{base_url}/about", "priority": "0.7", "changefreq": "monthly"},
+        {"loc": f"{base_url}/help", "priority": "0.6", "changefreq": "monthly"},
+        {"loc": f"{base_url}/shipping-policy", "priority": "0.5", "changefreq": "monthly"},
+        {"loc": f"{base_url}/refund-policy", "priority": "0.5", "changefreq": "monthly"},
+        {"loc": f"{base_url}/terms-and-conditions", "priority": "0.5", "changefreq": "monthly"},
+        {"loc": f"{base_url}/privacy-policy", "priority": "0.5", "changefreq": "monthly"},
+        {"loc": f"{base_url}/connect", "priority": "0.6", "changefreq": "monthly"},
     ]
 
     xml_lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ]
+    seen_locs = set()
+
+    def append_url(loc, lastmod, changefreq, priority):
+        if loc in seen_locs:
+            return
+        seen_locs.add(loc)
+        xml_lines.extend([
+            "  <url>",
+            f"    <loc>{escape(loc)}</loc>",
+            f"    <lastmod>{lastmod}</lastmod>",
+            f"    <changefreq>{changefreq}</changefreq>",
+            f"    <priority>{priority}</priority>",
+            "  </url>",
+        ])
 
     for route in static_routes:
-        xml_lines.append("  <url>")
-        xml_lines.append(f"    <loc>{route['loc']}</loc>")
-        xml_lines.append(f"    <lastmod>{today}</lastmod>")
-        xml_lines.append(f"    <changefreq>{route['changefreq']}</changefreq>")
-        xml_lines.append(f"    <priority>{route['priority']}</priority>")
-        xml_lines.append("  </url>")
+        append_url(route["loc"], today, route["changefreq"], route["priority"])
 
     for cat in Category.objects.filter(is_active=True):
-        xml_lines.append("  <url>")
-        xml_lines.append(f"    <loc>{base_url}/collections?category={cat.id}</loc>")
-        xml_lines.append(f"    <lastmod>{today}</lastmod>")
-        xml_lines.append("    <changefreq>weekly</changefreq>")
-        xml_lines.append("    <priority>0.85</priority>")
-        xml_lines.append("  </url>")
+        query = urlencode({"section": cat.section or "women", "category": cat.name})
+        cat_lastmod = cat.updated_at.strftime("%Y-%m-%d") if cat.updated_at else today
+        append_url(f"{base_url}/collections?{query}", cat_lastmod, "weekly", "0.85")
 
-    for prod in Product.objects.all():
+    for prod in Product.objects.all().order_by("-updated_at", "-id"):
         mod_date = prod.updated_at.strftime("%Y-%m-%d") if prod.updated_at else today
-        xml_lines.append("  <url>")
-        xml_lines.append(f"    <loc>{base_url}/product/{prod.id}</loc>")
-        xml_lines.append(f"    <lastmod>{mod_date}</lastmod>")
-        xml_lines.append("    <changefreq>daily</changefreq>")
-        xml_lines.append("    <priority>0.9</priority>")
-        xml_lines.append("  </url>")
+        append_url(f"{base_url}/product/{prod.id}", mod_date, "daily", "0.9")
 
     xml_lines.append("</urlset>")
 
-    return HttpResponse("\n".join(xml_lines), content_type="application/xml")
+    return HttpResponse("\n".join(xml_lines), content_type="application/xml; charset=utf-8")

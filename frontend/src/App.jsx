@@ -68,6 +68,43 @@ function ScrollToTop() {
   useEffect(() => {
     window.scrollTo(0, 0);
 
+    const baseUrl = "https://yamunastore.com";
+    const normalizedPath = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
+    let canonicalHref = `${baseUrl}${normalizedPath}`;
+
+    if (normalizedPath === "/collections" && search) {
+      const incoming = new URLSearchParams(search);
+      const cleanParams = new URLSearchParams();
+      const sec = incoming.get("section");
+      const cat = incoming.get("category");
+      if (sec) cleanParams.set("section", sec);
+      if (cat) cleanParams.set("category", cat);
+      const qs = cleanParams.toString();
+      if (qs) canonicalHref = `${baseUrl}/collections?${qs}`;
+    }
+
+    let canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement("link");
+      canonicalLink.setAttribute("rel", "canonical");
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute("href", canonicalHref);
+
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute("content", canonicalHref);
+
+    const isPrivateRoute = /^\/(admin|checkout|cart|login|account|order-success)(\/|$)/.test(
+      normalizedPath
+    );
+    let robotsMeta = document.querySelector('meta[name="robots"]');
+    if (!robotsMeta) {
+      robotsMeta = document.createElement("meta");
+      robotsMeta.setAttribute("name", "robots");
+      document.head.appendChild(robotsMeta);
+    }
+    robotsMeta.setAttribute("content", isPrivateRoute ? "noindex, nofollow" : "index, follow");
+
     // Track SPA virtual pageviews in Google Analytics 4 (GA4)
     if (typeof window.gtag === "function") {
       window.gtag("event", "page_view", {
