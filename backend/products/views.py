@@ -327,3 +327,98 @@ def dynamic_sitemap_xml(request):
     xml_lines.append("</urlset>")
 
     return HttpResponse("\n".join(xml_lines), content_type="application/xml; charset=utf-8")
+
+
+def google_merchant_feed_xml(request):
+    """
+    Generate a Google Merchant Center RSS 2.0 XML product feed covering all active
+    catalog items with images and prices in INR.
+    """
+    base_url = "https://yamunastore.com"
+    items_xml = []
+
+    for prod in Product.objects.select_related("category").prefetch_related("images").order_by("-updated_at", "-id"):
+        price_val = float(prod.price or 0)
+        if price_val <= 0:
+            continue
+
+        images = [img.image.url for img in prod.images.all() if img.image]
+        if not images:
+            continue
+
+        category_name = prod.category.name if prod.category else "Devotional Clothing"
+        section = (prod.section or "women").lower()
+        section_label = {"women": "Women's", "men": "Men's", "kids": "Kids'"}.get(section, "Unisex")
+
+        title_parts = []
+        lower_name = (prod.name or "").lower()
+        if not any(tag in lower_name for tag in ("women", "men", "kid", "unisex")):
+            title_parts.append(section_label)
+        if prod.fabric and prod.fabric.lower() not in lower_name:
+            title_parts.append(prod.fabric.strip())
+        title_parts.append(prod.name.strip())
+        title = " ".join(title_parts)[:150]
+
+        raw_desc = " ".join((prod.description or "").replace("\r\n", " ").split())
+        description = (
+            f"{raw_desc} Handcrafted {category_name} from Yamuna Store Vrindavan."
+        ).strip()[:4800]
+
+        orig_val = float(prod.original_price or price_val)
+        has_sale = (prod.discount_percent or 0) > 0 and orig_val > price_val
+        availability = "out_of_stock" if str(prod.stock_status).lower() == "out of stock" else "in_stock"
+        gender = "female" if section == "women" else ("male" if section == "men" else "unisex")
+        age_group = "kids" if section == "kids" else "adult"
+
+        item_lines = [
+            "    <item>",
+            f"      <g:id>YS-{escape(str(prod.id))}</g:id>",
+            f"      <g:title>{escape(title)}</g:title>",
+            f"      <g:description>{escape(description)}</g:description>",
+            f"      <g:link>{escape(f'{base_url}/product/{prod.id}')}</g:link>",
+            f"      <g:image_link>{escape(images[0])}</g:image_link>",
+        ]
+        for extra_img in images[1:10]:
+            item_lines.append(f"      <g:additional_image_link>{escape(extra_img)}</g:additional_image_link>")
+
+        item_lines.extend([
+            f"      <g:availability>{availability}</g:availability>",
+            f"      <g:price>{(orig_val if has_sale else price_val):.2f} INR</g:price>",
+        ])
+        if has_sale:
+            item_lines.append(f"      <g:sale_price>{price_val:.2f} INR</g:sale_price>")
+
+        colors = [str(c).strip() for c in (prod.colors or []) if str(c).strip()]
+        sizes = [str(s).strip() for s in (prod.sizes or []) if str(s).strip()]
+
+        item_lines.extend([
+            "      <g:brand>Yamuna Store</g:brand>",
+            "      <g:condition>new</g:condition>",
+            "      <g:identifier_exists>false</g:identifier_exists>",
+            "      <g:google_product_category>Apparel &amp; Accessories &gt; Clothing</g:google_product_category>",
+            f"      <g:product_type>{escape(f'{section} > {category_name}')}</g:product_type>",
+            f"      <g:gender>{gender}</g:gender>",
+            f"      <g:age_group>{age_group}</g:age_group>",
+            f"      <g:color>{escape('/'.join(colors[:3]) if colors else 'Multicolor')}</g:color>",
+            f"      <g:size>{escape(sizes[0] if sizes else 'Free Size')}</g:size>",
+        ])
+        if prod.weight:
+            item_lines.append(f"      <g:shipping_weight>{escape(str(prod.weight))}</g:shipping_weight>")
+        if prod.fabric:
+            item_lines.append(f"      <g:material>{escape(str(prod.fabric)[:200])}</g:material>")
+        item_lines.append("    </item>")
+        items_xml.append("\n".join(item_lines))
+
+    xml_output = "\n".join([
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">',
+        "  <channel>",
+        "    <title>Yamuna Store Vrindavan - Product Catalog</title>",
+        f"    <link>{base_url}</link>",
+        "    <description>Authentic devotional clothing and temple attire handcrafted in Sri Vrindavan Dham.</description>",
+        *items_xml,
+        "  </channel>",
+        "</rss>",
+    ])
+
+    return HttpResponse(xml_output, content_type="application/xml; charset=utf-8")

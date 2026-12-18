@@ -7,6 +7,7 @@ import Footer from "../../components/footer/Footer";
 import { useCart } from "../../context/CartContext";
 import { useCurrency } from "../../context/CurrencyContext";
 import ProductImageZoom from "../../components/product/ProductImageZoom";
+import { calculateIndiaPost, parseWeightInGrams } from "../../utils/shippingCalculator";
 
 import "./ProductDetails.css";
 
@@ -186,6 +187,10 @@ function ProductDetails() {
       document.head.appendChild(scriptTag);
     }
 
+    const indiaShippingEstimate = calculateIndiaPost(
+      parseWeightInGrams(product.weight, categoryName)
+    ).estimatedFee;
+
     const schemaData = {
       "@context": "https://schema.org/",
       "@type": "Product",
@@ -236,7 +241,7 @@ function ProductDetails() {
           "@type": "OfferShippingDetails",
           "shippingRate": {
             "@type": "MonetaryAmount",
-            "value": 70,
+            "value": indiaShippingEstimate || 106,
             "currency": "INR"
           },
           "shippingDestination": {

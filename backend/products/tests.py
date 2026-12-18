@@ -144,3 +144,56 @@ class SitemapTests(APITestCase):
             self.assertIn("https://yamunastore.com/collections?section=women&category=Gopi+Dresses", locs)
             self.assertIn(f"https://yamunastore.com/product/{self.product.id}", locs)
             self.assertNotIn("https://yamunastore.com/our-story", locs)
+
+
+class MerchantFeedTests(APITestCase):
+    def setUp(self):
+        import io
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from .models import ProductImage
+
+        self.category = Category.objects.create(name="Kurta", section="men", is_active=True)
+        self.product = Product.objects.create(
+            name="Long Kurta",
+            section="men",
+            category=self.category,
+            fabric="Cotton Linen",
+            description="-Lightweight breathable weave.",
+            price=960,
+            original_price=1200,
+            discount_percent=20,
+            colors=["White"],
+            sizes=["M", "L"],
+            weight="350 g",
+            stock_status="In Stock",
+        )
+        buf = io.BytesIO()
+        Image.new("RGB", (10, 10), color="white").save(buf, format="PNG")
+        ProductImage.objects.create(
+            product=self.product,
+            image=SimpleUploadedFile("kurta.png", buf.getvalue(), content_type="image/png"),
+            color="White",
+        )
+
+    def test_merchant_feed_returns_valid_google_rss_xml(self):
+        import xml.etree.ElementTree as ET
+
+        for endpoint in ("/merchant-feed.xml", "/api/merchant-feed.xml"):
+            res = self.client.get(endpoint)
+            self.assertEqual(res.status_code, status.HTTP_200_OK)
+            self.assertIn("application/xml", res["Content-Type"])
+
+            root = ET.fromstring(res.content)
+            ns = {"g": "http://base.google.com/ns/1.0"}
+            items = root.findall("channel/item")
+            self.assertEqual(len(items), 1)
+            item = items[0]
+
+            self.assertEqual(item.find("g:id", ns).text, f"YS-{self.product.id}")
+            self.assertEqual(item.find("g:price", ns).text, "1200.00 INR")
+            self.assertEqual(item.find("g:sale_price", ns).text, "960.00 INR")
+            self.assertEqual(item.find("g:availability", ns).text, "in_stock")
+            self.assertEqual(item.find("g:identifier_exists", ns).text, "false")
+            self.assertEqual(item.find("g:gender", ns).text, "male")
+            self.assertEqual(item.find("g:shipping_weight", ns).text, "350 g")

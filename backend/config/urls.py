@@ -21,11 +21,13 @@ def custom_500(request):
 
 handler500 = custom_500
 
-from products.views import dynamic_sitemap_xml
+from products.views import dynamic_sitemap_xml, google_merchant_feed_xml
 
 urlpatterns = [
     path("sitemap.xml", dynamic_sitemap_xml),
     path("api/sitemap.xml", dynamic_sitemap_xml),
+    path("merchant-feed.xml", google_merchant_feed_xml),
+    path("api/merchant-feed.xml", google_merchant_feed_xml),
     path("api/ping/", lambda r: JsonResponse({"status": "ok", "version": "latest-live"})),
     path("admin/", admin.site.urls),
     path("api/", include("products.urls")),
