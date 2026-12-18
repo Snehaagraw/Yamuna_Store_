@@ -29,9 +29,18 @@ function buildFallbackSitemapXml() {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</urlset>`;
 }
 
-export async function onRequestGet() {
+export async function onRequest(context) {
+  const method = context.request.method.toUpperCase();
+  if (method !== "GET" && method !== "HEAD") {
+    return new Response("Method Not Allowed", { status: 405 });
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
+
+  let xmlBody = "";
+  let source = "fallback";
+  let cacheControl = "no-store";
 
   try {
     const res = await fetch(BACKEND_SITEMAP_URL, {
@@ -43,26 +52,25 @@ export async function onRequestGet() {
     if (res.ok) {
       const xml = await res.text();
       if (xml.includes("<urlset")) {
-        return new Response(xml, {
-          status: 200,
-          headers: {
-            "Content-Type": "application/xml; charset=utf-8",
-            "Cache-Control": "public, max-age=1800, s-maxage=3600",
-            "X-Sitemap-Source": "backend",
-          },
-        });
+        xmlBody = xml;
+        source = "backend";
+        cacheControl = "public, max-age=1800, s-maxage=3600";
       }
     }
   } catch {
     clearTimeout(timer);
   }
 
-  return new Response(buildFallbackSitemapXml(), {
+  if (!xmlBody) {
+    xmlBody = buildFallbackSitemapXml();
+  }
+
+  return new Response(method === "HEAD" ? null : xmlBody, {
     status: 200,
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Sitemap-Source": "fallback",
+      "Cache-Control": cacheControl,
+      "X-Sitemap-Source": source,
     },
   });
 }
