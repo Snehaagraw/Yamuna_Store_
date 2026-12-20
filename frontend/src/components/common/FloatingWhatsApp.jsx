@@ -22,7 +22,7 @@ function FloatingWhatsApp() {
       className="ys-floating-whatsapp"
       style={{
         position: "fixed",
-        right: "20px",
+        left: "20px",
         bottom: "20px",
         zIndex: 900,
         width: "48px",

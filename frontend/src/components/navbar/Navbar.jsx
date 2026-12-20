@@ -20,6 +20,25 @@ const ANNOUNCEMENTS = [
   "NEW: UNISEX ACCESSORIES, PATKAS & MALA JHOLIS",
 ];
 
+const FALLBACK_CATEGORIES = [
+  { id: "fb-w-1", name: "Gopi Dress", section: "women" },
+  { id: "fb-w-2", name: "Sarees", section: "women" },
+  { id: "fb-w-3", name: "Anarkali", section: "women" },
+  { id: "fb-w-4", name: "Lehanga-Kurti", section: "women" },
+  { id: "fb-w-5", name: "Skirts", section: "women" },
+  { id: "fb-m-1", name: "Kurta", section: "men" },
+  { id: "fb-m-2", name: "Dhoti", section: "men" },
+  { id: "fb-m-3", name: "Dhoti-Kurta Set", section: "men" },
+  { id: "fb-m-4", name: "Yogi Pants", section: "men" },
+  { id: "fb-m-5", name: "T-Shirt", section: "men" },
+  { id: "fb-k-1", name: "Kids Kurta", section: "kids" },
+  { id: "fb-k-2", name: "Kids Gopi Dress", section: "kids" },
+  { id: "fb-a-1", name: "Bags", section: "accessories" },
+  { id: "fb-a-2", name: "Dupatta-Harinam Chadar", section: "accessories" },
+  { id: "fb-a-3", name: "Patkas", section: "accessories" },
+  { id: "fb-a-4", name: "Mala Jholis", section: "accessories" },
+];
+
 function ProfileIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -73,7 +92,7 @@ function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef(null);
 
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(FALLBACK_CATEGORIES);
   const [isDropdownHovered, setIsDropdownHovered] = useState(false);
 
   useEffect(() => {
@@ -81,7 +100,7 @@ function Navbar() {
     const fetchNavbarCategories = async () => {
       try {
         const response = await api.get("/api/categories/");
-        if (isMounted && response.data) {
+        if (isMounted && Array.isArray(response.data) && response.data.length > 0) {
           setCategories(response.data);
         }
       } catch (err) {

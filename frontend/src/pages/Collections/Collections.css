@@ -120,15 +120,16 @@
 .subsection-tab-btn {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px 20px;
+  gap: 10px;
+  padding: 13px 14px;
+  min-width: 0;
   background: #ffffff;
-  border: 1.5px solid rgba(114, 38, 63, 0.14);
+  border: 1.5px solid rgba(201, 152, 70, 0.35);
   border-radius: 14px;
   cursor: pointer;
   text-align: left;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 8px rgba(114, 38, 63, 0.04);
+  box-shadow: 0 2px 8px rgba(94, 19, 34, 0.04);
   position: relative;
 }
 
@@ -178,12 +179,12 @@
 }
 
 .subsection-tab-title {
-  font-family: inherit;
-  font-size: 19px;
+  font-family: var(--font-display);
+  font-size: 16px;
   font-weight: 700;
   color: var(--maroon-dark);
-  letter-spacing: 0.02em;
-  line-height: 1.1;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -671,7 +672,8 @@
 
 .deck-sort-select {
   height: 38px;
-  padding: 0 28px 0 12px;
+  padding: 6px 28px 6px 12px;
+  line-height: 1.2;
   border: 1.5px solid #d1d5db;
   border-radius: 9999px;
   background: #ffffff;
@@ -1368,14 +1370,15 @@
 
 @media (max-width: 650px) {
   .subsections-tabs-wrapper {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
   .subsection-tab-btn {
-    padding: 10px 12px;
+    padding: 10px 10px;
     gap: 8px;
     border-radius: 10px;
+    min-width: 0;
   }
 
   .subsection-tab-icon {

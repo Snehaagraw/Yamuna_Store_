@@ -798,7 +798,7 @@ function ProductDetails() {
                         {Number(selectedSizeStock) <= 0
                           ? "Size Sold Out"
                           : Number(selectedSizeStock) <= 5
-                          ? `⚡ Only ${selectedSizeStock} pieces left in ${selectedSize}`
+                          ? `⚡ Only ${selectedSizeStock} ${Number(selectedSizeStock) === 1 ? "piece" : "pieces"} left in ${selectedSize}`
                           : `${selectedSizeStock} available in size ${selectedSize}`}
                       </span>
                     )}

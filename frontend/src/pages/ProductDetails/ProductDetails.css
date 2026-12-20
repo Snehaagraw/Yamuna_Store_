@@ -109,7 +109,11 @@
   gap: 12px;
   overflow-x: auto;
   padding-bottom: 4px;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.product-details-thumbnails::-webkit-scrollbar {
+  display: none;
 }
 
 .product-thumbnail {
@@ -851,10 +855,10 @@
 
 .product-tabs-header {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
   border-bottom: 1.5px solid #e5e7eb;
   margin-bottom: 18px;
-  overflow-x: auto;
 }
 
 .tab-header-btn {

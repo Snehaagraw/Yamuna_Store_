@@ -305,12 +305,16 @@
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     gap: 14px;
-    padding-bottom: 16px;
+    padding-bottom: 12px;
     margin: 0 -5vw;
     padding-left: 5vw;
     padding-right: 5vw;
-    scrollbar-width: thin;
+    scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .collection-grid::-webkit-scrollbar {
+    display: none;
   }
 
   .collection-card.jharokha-card {
