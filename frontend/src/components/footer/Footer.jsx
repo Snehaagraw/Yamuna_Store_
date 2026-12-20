@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { BrandLogo, YamunaWaveDivider } from "../common/BrandLogo";
 
 const INSTAGRAM_URL = "https://www.instagram.com/yamuna_store_vrindavan/";
 const FACEBOOK_URL = "https://www.facebook.com/share/1H392atmQM/";
@@ -8,15 +9,11 @@ const EMAIL_ADDRESS = "mailto:agrawaljii31415@gmail.com";
 function Footer() {
   return (
     <footer className="footer">
+      <YamunaWaveDivider flip color="rgba(231, 200, 136, 0.35)" />
       <div className="footer-main">
         <div className="footer-brand">
           <Link to="/" className="footer-logo">
-            <span className="footer-logo-mark">य</span>
-
-            <span className="footer-logo-text">
-              <strong>Yamuna</strong>
-              <small>STORE · VRINDAVAN</small>
-            </span>
+            <BrandLogo variant="horizontal" theme="dark" />
           </Link>
 
           <p className="footer-tagline">

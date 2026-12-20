@@ -139,7 +139,7 @@ function Collections() {
   const [categories, setCategories] = useState([]);
   const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
   const [products, setProducts] = useState([]);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(() => searchParams.get("search") || "");
   const [sortBy, setSortBy] = useState("Featured");
   const [onlyInStock, setOnlyInStock] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -196,6 +196,11 @@ function Collections() {
       setActiveCategory(catParam);
     } else {
       setActiveCategory("All");
+    }
+
+    const qParam = searchParams.get("search");
+    if (qParam !== null) {
+      setSearchTerm(qParam);
     }
   }, [searchParams]);
 

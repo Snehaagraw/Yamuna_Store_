@@ -3,8 +3,8 @@
    ========================================================= */
 
 .collections-page {
-  min-height: 100vh;
-  background: #ffffff;
+  min-height: 100dvh;
+  background: var(--cream);
   color: var(--maroon-dark);
   overflow-x: hidden;
 }
@@ -16,13 +16,9 @@
 .collections-hero {
   position: relative;
   width: 100%;
-  padding: 130px 0 45px;
-  background: linear-gradient(
-    180deg,
-    rgba(114, 38, 63, 0.04) 0%,
-    rgba(254, 250, 246, 0.6) 100%
-  );
-  border-bottom: 1px solid rgba(114, 38, 63, 0.12);
+  padding: 152px 0 46px;
+  background: radial-gradient(circle at 20% 20%, #fffdf8 0%, #faf5eb 60%, #f3e6d3 100%);
+  border-bottom: 1px solid rgba(201, 152, 70, 0.35);
 }
 
 .collections-hero-inner {
@@ -35,8 +31,8 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 14px;
-  color: var(--maroon);
-  font-size: 11.5px;
+  color: var(--dark-gold);
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -44,8 +40,9 @@
 
 .collections-hero h1 {
   margin: 0;
-  color: var(--maroon-dark);
-  font-size: clamp(30px, 3.8vw, 44px);
+  font-family: var(--font-display);
+  color: var(--text-primary);
+  font-size: clamp(2rem, 1.4rem + 2vw, 2.85rem);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -53,8 +50,8 @@
 
 .collections-hero h1 em {
   color: var(--maroon);
-  font-style: normal;
-  font-weight: 700;
+  font-style: italic;
+  font-weight: 600;
 }
 
 .collections-hero p {

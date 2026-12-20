@@ -3,9 +3,9 @@
    ========================================================= */
 
 .product-details-page {
-  min-height: 100vh;
-  padding: 120px 5vw 90px;
-  background: #ffffff;
+  min-height: 100dvh;
+  padding: 148px 5vw 90px;
+  background: var(--cream);
   color: var(--maroon-dark);
   overflow-x: hidden;
 }
@@ -262,8 +262,9 @@
 /* Title */
 .product-main-title {
   margin: 0 0 16px;
+  font-family: var(--font-display);
   color: var(--maroon-dark);
-  font-size: clamp(26px, 3.2vw, 36px);
+  font-size: clamp(1.7rem, 1.3rem + 1.5vw, 2.35rem);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;

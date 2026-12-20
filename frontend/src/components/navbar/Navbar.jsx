@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../api/client";
+import { BrandLogo } from "../common/BrandLogo";
 import {
   IconLotus,
   IconWomensAttire,
@@ -11,6 +12,13 @@ import {
   IconAccessories,
 } from "../common/SacredIcons";
 
+const ANNOUNCEMENTS = [
+  "॥ राधे राधे ॥ · ROOTED IN SRI VRINDAVAN DHAM",
+  "PURE COTTONS, SILKS & HAND BLOCK PRINTS",
+  "WORLDWIDE DISPATCH VIA INDIA POST & DHL EXPRESS",
+  "CUSTOM SIZING & SEVA GUIDANCE ON WHATSAPP (+91 8533804168)",
+  "NEW: UNISEX ACCESSORIES, PATKAS & MALA JHOLIS",
+];
 
 function ProfileIcon() {
   return (
@@ -26,6 +34,15 @@ function BagIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M5 8.5h14l-1 11H6l-1-11Z" />
       <path d="M9 9V6.5a3 3 0 0 1 6 0V9" />
+    </svg>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
     </svg>
   );
 }
@@ -52,6 +69,9 @@ function Navbar() {
   const { cartCount } = useCart();
   const { customerUser, isCustomerLoggedIn } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef(null);
 
   const [categories, setCategories] = useState([]);
   const [isDropdownHovered, setIsDropdownHovered] = useState(false);
@@ -89,11 +109,18 @@ function Navbar() {
     (c) => normalizeSection(c.section) === "accessories"
   );
 
-  // Close mobile menu whenever route changes
+  // Close mobile menu and search popover whenever route changes
   useEffect(() => {
     setIsMobileMenuOpen(false);
     setIsDropdownHovered(false);
-  }, [location.pathname]);
+    setIsSearchOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (isSearchOpen && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [isSearchOpen]);
 
   // Lock body scroll when mobile menu is active
   useEffect(() => {
@@ -107,22 +134,133 @@ function Navbar() {
     };
   }, [isMobileMenuOpen]);
 
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    if (trimmed) {
+      navigate(`/collections?search=${encodeURIComponent(trimmed)}`);
+      setSearchQuery("");
+      setIsSearchOpen(false);
+      setIsMobileMenuOpen(false);
+    } else {
+      navigate("/collections");
+      setIsSearchOpen(false);
+    }
+  };
+
   return (
     <div className="site-header">
+      {/* Top Heritage Marquee Bar */}
+      <div className="announcement-bar" role="region" aria-label="Store announcements">
+        <div className="announcement-marquee-track">
+          {[...ANNOUNCEMENTS, ...ANNOUNCEMENTS].map((msg, idx) => (
+            <span className="announcement-marquee-item" key={idx}>
+              <span>{msg}</span>
+              <span className="announcement-sep" aria-hidden="true">
+                ❖
+              </span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Main Centered Boutique Navbar */}
       <header className="navbar">
-        <Link to="/" className="brand" onClick={() => setIsMobileMenuOpen(false)}>
-          <span className="brand-mark">य</span>
+        <div className="navbar-top-row">
+          {/* Left: Mobile Menu + Heritage Greeting on Desktop */}
+          <div className="navbar-left-slot">
+            <button
+              type="button"
+              className="nav-icon mobile-menu-toggle"
+              aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              title="Menu"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              {isMobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
+            </button>
 
-          <span className="brand-text">
-            <strong>Yamuna Store</strong>
-            <small>VRINDAVAN CLOTHING</small>
-          </span>
-        </Link>
+            <span className="navbar-heritage-note" aria-hidden="true">
+              <span className="heritage-devanagari">॥ श्री राधेश्याम ॥</span>
+              <span className="heritage-dot">·</span>
+              <span>EST. 2014</span>
+            </span>
+          </div>
 
-        <nav className="navbar-links">
+          {/* Center: Signature Horizontal Brand Lockup */}
+          <Link to="/" className="brand" onClick={() => setIsMobileMenuOpen(false)}>
+            <span className="brand-desktop-view">
+              <BrandLogo variant="horizontal" theme="light" />
+            </span>
+            <span className="brand-mobile-view">
+              <BrandLogo variant="horizontal" theme="light" compact />
+            </span>
+          </Link>
+
+          {/* Right: Search, Account & Bag */}
+          <div className="navbar-actions">
+            {isSearchOpen ? (
+              <form className="navbar-search-form" onSubmit={handleSearchSubmit}>
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  className="navbar-search-input"
+                  placeholder="Search Kurtas, Gopi Dress..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Search clothing catalog"
+                />
+                <button
+                  type="button"
+                  className="nav-icon navbar-search-close"
+                  aria-label="Close search"
+                  onClick={() => setIsSearchOpen(false)}
+                >
+                  <CloseIcon />
+                </button>
+              </form>
+            ) : (
+              <button
+                type="button"
+                className="nav-icon navbar-search-trigger"
+                aria-label="Search catalog"
+                title="Search catalog"
+                onClick={() => setIsSearchOpen(true)}
+              >
+                <SearchIcon />
+              </button>
+            )}
+
+            <button
+              type="button"
+              className={`nav-icon ${isCustomerLoggedIn ? "is-logged-in" : ""}`}
+              aria-label="My Account"
+              title={
+                isCustomerLoggedIn
+                  ? `Account: ${customerUser?.first_name || customerUser?.username || "Devotee"}`
+                  : "Sign In / Account"
+              }
+              onClick={() => navigate(isCustomerLoggedIn ? "/account" : "/login")}
+            >
+              <ProfileIcon />
+            </button>
+
+            <button
+              type="button"
+              className="nav-icon cart-nav-icon"
+              aria-label={`Shopping Cart, ${cartCount} items`}
+              title="Cart"
+              onClick={() => navigate("/cart")}
+            >
+              <BagIcon />
+              <span className="nav-cart-count">{cartCount}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Desktop Centered Navigation Row */}
+        <nav className="navbar-links" aria-label="Main navigation">
           <Link to="/">Home</Link>
 
-          {/* Collections with Mega Dropdown on Hover */}
           <div
             className="navbar-item-with-dropdown"
             onMouseEnter={() => setIsDropdownHovered(true)}
@@ -140,14 +278,12 @@ function Navbar() {
               </span>
             </Link>
 
-            {/* Mega Dropdown Menu */}
             <div
               className={`navbar-mega-dropdown ${
                 isDropdownHovered ? "is-visible" : ""
               }`}
             >
               <div className="mega-dropdown-inner">
-                {/* Column 1: Women */}
                 <div className="mega-column">
                   <div className="mega-column-header">
                     <span className="mega-icon"><IconWomensAttire size={18} /></span>
@@ -156,7 +292,7 @@ function Navbar() {
                       className="mega-title-link"
                       onClick={() => setIsDropdownHovered(false)}
                     >
-                      Women's
+                      Women&apos;s
                     </Link>
                   </div>
                   <ul className="mega-category-list">
@@ -177,13 +313,12 @@ function Navbar() {
                         to="/collections?section=women"
                         onClick={() => setIsDropdownHovered(false)}
                       >
-                        All Women's Attire →
+                        All Women&apos;s Attire →
                       </Link>
                     </li>
                   </ul>
                 </div>
 
-                {/* Column 2: Men */}
                 <div className="mega-column">
                   <div className="mega-column-header">
                     <span className="mega-icon"><IconMensAttire size={18} /></span>
@@ -192,7 +327,7 @@ function Navbar() {
                       className="mega-title-link"
                       onClick={() => setIsDropdownHovered(false)}
                     >
-                      Men's
+                      Men&apos;s
                     </Link>
                   </div>
                   <ul className="mega-category-list">
@@ -213,13 +348,12 @@ function Navbar() {
                         to="/collections?section=men"
                         onClick={() => setIsDropdownHovered(false)}
                       >
-                        All Men's Attire →
+                        All Men&apos;s Attire →
                       </Link>
                     </li>
                   </ul>
                 </div>
 
-                {/* Column 3: Kids */}
                 <div className="mega-column">
                   <div className="mega-column-header">
                     <span className="mega-icon"><IconKidsAttire size={18} /></span>
@@ -228,7 +362,7 @@ function Navbar() {
                       className="mega-title-link"
                       onClick={() => setIsDropdownHovered(false)}
                     >
-                      Kids'
+                      Kids&apos;
                     </Link>
                   </div>
                   <ul className="mega-category-list">
@@ -249,13 +383,12 @@ function Navbar() {
                         to="/collections?section=kids"
                         onClick={() => setIsDropdownHovered(false)}
                       >
-                        All Kids' Attire →
+                        All Kids&apos; Attire →
                       </Link>
                     </li>
                   </ul>
                 </div>
 
-                {/* Column 4: Accessories */}
                 <div className="mega-column">
                   <div className="mega-column-header">
                     <span className="mega-icon"><IconAccessories size={18} /></span>
@@ -292,7 +425,6 @@ function Navbar() {
                 </div>
               </div>
 
-              {/* Mega Dropdown Footer Banner */}
               <div className="mega-dropdown-footer">
                 <Link
                   to="/collections"
@@ -306,51 +438,14 @@ function Navbar() {
             </div>
           </div>
 
+          <Link to="/collections?section=women">Women</Link>
+          <Link to="/collections?section=men">Men</Link>
+          <Link to="/collections?section=kids">Kids</Link>
+          <Link to="/collections?section=accessories">Accessories</Link>
           <Link to="/about">Visit Us</Link>
           <Link to="/help">Help</Link>
         </nav>
-
-        <div className="navbar-actions">
-          <button
-            type="button"
-            className={`nav-icon ${isCustomerLoggedIn ? "is-logged-in" : ""}`}
-            aria-label="My Account"
-            title={
-              isCustomerLoggedIn
-                ? `Account: ${customerUser?.first_name || customerUser?.username || "Devotee"}`
-                : "Sign In / Account"
-            }
-            onClick={() => navigate(isCustomerLoggedIn ? "/account" : "/login")}
-          >
-            <ProfileIcon />
-          </button>
-
-          <button
-            type="button"
-            className="nav-icon cart-nav-icon"
-            aria-label={`Shopping Cart, ${cartCount} items`}
-            title="Cart"
-            onClick={() => navigate("/cart")}
-          >
-            <BagIcon />
-            <span className="nav-cart-count">{cartCount}</span>
-          </button>
-
-          <button
-            type="button"
-            className="nav-icon mobile-menu-toggle"
-            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            title="Menu"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            {isMobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
-          </button>
-        </div>
       </header>
-
-      <div className="announcement-bar">
-        TRADITIONAL DEVOTIONAL CLOTHING · DIRECT FROM VRINDAVAN · WORLDWIDE DELIVERY
-      </div>
 
       {/* Mobile Drawer Backdrop */}
       <div
@@ -366,11 +461,7 @@ function Navbar() {
       >
         <div className="mobile-drawer-header">
           <div className="mobile-drawer-brand">
-            <span className="brand-mark">य</span>
-            <span className="brand-text">
-              <strong>Yamuna Store</strong>
-              <small>VRINDAVAN CLOTHING</small>
-            </span>
+            <BrandLogo variant="horizontal" theme="dark" compact />
           </div>
 
           <button
@@ -382,6 +473,19 @@ function Navbar() {
             <CloseIcon />
           </button>
         </div>
+
+        <form className="mobile-drawer-search" onSubmit={handleSearchSubmit}>
+          <input
+            type="search"
+            placeholder="Search Kurtas, Gopi Dress, Dhoti..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Search store products"
+          />
+          <button type="submit" aria-label="Search">
+            <SearchIcon />
+          </button>
+        </form>
 
         <div className="mobile-drawer-links">
           <Link to="/" onClick={() => setIsMobileMenuOpen(false)}>
@@ -402,7 +506,7 @@ function Navbar() {
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 <span>
-                  <IconWomensAttire size={16} /> Women's Attire
+                  <IconWomensAttire size={16} /> Women&apos;s Attire
                 </span>
               </Link>
               <Link
@@ -410,7 +514,7 @@ function Navbar() {
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 <span>
-                  <IconMensAttire size={16} /> Men's Attire
+                  <IconMensAttire size={16} /> Men&apos;s Attire
                 </span>
               </Link>
               <Link
@@ -418,7 +522,7 @@ function Navbar() {
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 <span>
-                  <IconKidsAttire size={16} /> Kids' Attire
+                  <IconKidsAttire size={16} /> Kids&apos; Attire
                 </span>
               </Link>
               <Link

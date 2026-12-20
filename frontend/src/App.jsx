@@ -10,6 +10,8 @@ import FeaturedProducts from "./components/product/FeaturedProducts";
 import ReviewsSection from "./components/common/ReviewsSection";
 import AboutSection from "./components/common/AboutSection";
 import Footer from "./components/footer/Footer";
+import { BrandLogo } from "./components/common/BrandLogo";
+import FloatingWhatsApp from "./components/common/FloatingWhatsApp";
 
 // Code-split pages for faster initial mobile loading and smaller bundle size
 const Collections = lazy(() => import("./pages/Collections/Collections"));
@@ -30,28 +32,27 @@ function PageLoader() {
   return (
     <div
       style={{
-        minHeight: "60vh",
+        minHeight: "65dvh",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: "1rem",
+        gap: "1.1rem",
+        background: "var(--cream, #faf5eb)",
         color: "var(--maroon)",
       }}
     >
+      <BrandLogo variant="stacked" theme="light" showStoreWord={false} />
       <div
         style={{
-          width: "36px",
-          height: "36px",
-          border: "3px solid rgba(138, 28, 42, 0.2)",
-          borderTopColor: "var(--maroon)",
+          width: "28px",
+          height: "28px",
+          border: "2.5px solid rgba(94, 19, 34, 0.16)",
+          borderTopColor: "var(--gold, #c99846)",
           borderRadius: "50%",
           animation: "spin 0.8s linear infinite",
         }}
       />
-      <span style={{ fontSize: "0.9rem", letterSpacing: "0.05em", opacity: 0.8 }}>
-        Loading Yamuna Store...
-      </span>
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
@@ -152,6 +153,7 @@ function App() {
         <CartProvider>
           <CurrencyProvider>
             <CurrencyFloatingWidget />
+            <FloatingWhatsApp />
             <div className="app">
               <Suspense fallback={<PageLoader />}>
                 <Routes>

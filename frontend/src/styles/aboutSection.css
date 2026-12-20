@@ -7,31 +7,56 @@
   display: flex;
   align-items: center;
   overflow: hidden;
-  padding: 85px 6vw;
-  background: #ffffff;
+  padding: 88px 6vw;
+  background: linear-gradient(180deg, #fffdf9 0%, #faf5eb 100%);
   color: var(--text-primary);
-  border-bottom: 1px solid #f0e6e8;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .about-section-content {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1180px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr 1.15fr;
-  gap: 70px;
+  gap: 64px;
   align-items: center;
+  padding: 46px 48px;
+  background: #fffdf9;
+  border: 1px solid rgba(201, 152, 70, 0.42);
+  outline: 1px solid rgba(201, 152, 70, 0.18);
+  outline-offset: 6px;
+  border-radius: 8px;
+  box-shadow: 0 14px 36px rgba(67, 11, 22, 0.05);
+}
+
+.about-crest-badge {
+  margin-bottom: 10px;
+}
+
+.about-hindi-motto {
+  margin: 0 0 8px;
+  font-family: var(--font-devanagari);
+  font-size: 1rem;
+  color: var(--dark-gold);
+  letter-spacing: 0.05em;
 }
 
 .about-section-heading h2 {
   margin: 0;
-  font-size: clamp(26px, 3.5vw, 38px);
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.7rem);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.14;
   letter-spacing: -0.02em;
-  color: #111827;
+  color: var(--text-primary);
+}
+
+.about-section-heading .ys-diamond-divider {
+  justify-content: flex-start !important;
+  margin: 18px 0 0 !important;
 }
 
 .about-section-heading h2 span {
@@ -40,7 +65,8 @@
 
 .about-section-heading h2 em {
   color: var(--maroon);
-  font-style: normal;
+  font-style: italic;
+  font-weight: 600;
 }
 
 .about-section-copy {
@@ -49,36 +75,37 @@
 
 .about-section-description {
   margin: 0 0 28px;
-  font-size: 15px;
-  line-height: 1.7;
-  color: #4b5563;
+  font-size: 0.96rem;
+  line-height: 1.72;
+  color: var(--text-secondary);
+  text-wrap: pretty;
 }
 
 .about-section-link {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 13px 26px;
+  padding: 12px 26px;
   background: var(--maroon);
-  color: #ffffff;
+  color: #faf5eb;
   border-radius: 9999px;
-  font-size: 13.5px;
+  border: 1px solid rgba(231, 200, 136, 0.45);
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   text-decoration: none;
   transition: all 0.25s ease;
-  box-shadow: 0 4px 14px rgba(114, 38, 63, 0.2);
+  box-shadow: 0 6px 18px rgba(94, 19, 34, 0.2);
 }
 
 .about-section-link:hover {
   background: var(--maroon-dark);
-  color: #ffffff;
+  color: #e7c888;
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(114, 38, 63, 0.3);
 }
 
 .about-section-link span {
-  font-size: 15px;
+  font-size: 1rem;
   line-height: 1;
   transition: transform 0.2s ease;
 }
@@ -88,12 +115,12 @@
 }
 
 .about-section-detail {
-  margin: 28px 0 0;
-  font-size: 12px;
+  margin: 24px 0 0;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--maroon);
+  color: var(--dark-gold);
 }
 
 /* =========================================================
@@ -102,30 +129,16 @@
 
 @media (max-width: 900px) {
   .about-section {
-    padding: 65px 6vw;
+    padding: 60px 5vw;
   }
 
   .about-section-content {
     grid-template-columns: 1fr;
-    gap: 35px;
+    gap: 28px;
+    padding: 32px 24px;
   }
 
   .about-section-copy {
     max-width: 100%;
-  }
-}
-
-@media (max-width: 600px) {
-  .about-section {
-    padding: 50px 5vw;
-  }
-
-  .about-section-heading h2 {
-    font-size: 28px;
-  }
-
-  .about-section-description {
-    font-size: 14px;
-    margin-bottom: 22px;
   }
 }

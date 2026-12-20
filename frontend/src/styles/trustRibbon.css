@@ -5,11 +5,11 @@
 .trust-ribbon-section {
   position: relative;
   z-index: 10;
-  background: #faf8f6;
+  background: var(--cream);
   color: var(--text-primary);
-  padding: 50px 5vw;
-  border-top: 1px solid #f0e6e8;
-  border-bottom: 1px solid #f0e6e8;
+  padding: 54px 5vw;
+  border-top: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
 }
 
 .trust-ribbon-container {
@@ -22,22 +22,22 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   margin-bottom: 32px;
 }
 
 .trust-ribbon-om {
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--font-devanagari);
+  font-size: 1.15rem;
   color: var(--maroon);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
 }
 
 .trust-ribbon-title {
-  font-size: 11.5px;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #6b7280;
+  letter-spacing: 0.16em;
+  color: var(--dark-gold);
   text-transform: uppercase;
 }
 
@@ -51,28 +51,28 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  background: #fffdf9;
+  border: 1px solid rgba(201, 152, 70, 0.36);
+  border-radius: 8px;
   padding: 24px 20px;
   text-decoration: none;
   color: inherit;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 4px 14px rgba(67, 11, 22, 0.04);
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .trust-pillar-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(114, 38, 63, 0.35);
-  box-shadow: 0 8px 24px rgba(114, 38, 63, 0.08);
+  border-color: rgba(201, 152, 70, 0.75);
+  box-shadow: 0 10px 26px rgba(94, 19, 34, 0.09);
 }
 
 .trust-pillar-icon-box {
   width: 44px;
   height: 44px;
-  border-radius: 10px;
-  background: var(--maroon-subtle);
-  border: 1px solid rgba(114, 38, 63, 0.15);
+  border-radius: 50%;
+  background: var(--cream);
+  border: 1px solid rgba(201, 152, 70, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -93,10 +93,10 @@
 }
 
 .trust-pillar-badge {
-  font-size: 11.5px;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--maroon);
+  letter-spacing: 0.1em;
+  color: var(--dark-gold);
   text-transform: uppercase;
   margin-bottom: 4px;
   display: block;
@@ -104,11 +104,11 @@
 
 .trust-pillar-heading {
   margin: 0 0 8px;
-  font-size: 17px;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
   font-weight: 700;
   line-height: 1.3;
-  color: #111827;
-  letter-spacing: -0.01em;
+  color: var(--text-primary);
 }
 
 .trust-pillar-desc {

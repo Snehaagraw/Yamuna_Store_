@@ -1,13 +1,21 @@
 import { Link } from "react-router-dom";
-import mainImage from "../../assets/images/mainHero.webp"; 
-import secondaryImage from "../../assets/images/secondHero.webp"; 
+import mainImage from "../../assets/images/mainHero.webp";
+import secondaryImage from "../../assets/images/secondHero.webp";
+import { YamunaWaveDivider } from "./BrandLogo";
 
-function HeroSection() {  
+function HeroSection() {
   return (
-    <section className="hero-section" aria-label="Yamuna Store - Traditional Clothing from Vrindavan">
+    <section
+      className="hero-section"
+      aria-label="Yamuna Store - Traditional Clothing from Vrindavan"
+    >
+      <div className="hero-mandala-glow" aria-hidden="true" />
+
       <div className="hero-content">
         <p className="hero-eyebrow">
-          RADHE RADHE · TRADITIONAL CLOTHING · SINCE 2014
+          <span className="hero-eyebrow-hi">॥ श्री वृन्दावन धाम ॥</span>
+          <span className="hero-eyebrow-sep" aria-hidden="true">❖</span>
+          <span>SINCE 2014</span>
         </p>
 
         <h1>
@@ -21,23 +29,27 @@ function HeroSection() {
         </h1>
 
         <p className="hero-description">
-          Handcrafted Gopi Dresses, Pure Silk &amp; Cotton Sarees, Kurta Sets, and Traditional Dhotis — pure fabrics woven with devotion for daily seva, temple darshan, and celebrations.
+          Handcrafted Gopi Dresses, Pure Silk &amp; Cotton Sarees, Linen-Cotton
+          Kurtas, and Traditional Dhotis — natural fabrics woven with devotion
+          for daily seva, temple darshan, and celebrations.
         </p>
 
         <div className="hero-actions">
-          <Link
-            to="/collections"
-            className="hero-button hero-button-primary"
-          >
-            Shop Clothing <span>→</span>
+          <Link to="/collections" className="hero-button hero-button-primary">
+            Explore Collections <span>→</span>
           </Link>
 
-          <Link
-            to="/about"
-            className="hero-button hero-button-secondary"
-          >
-            Visit Our Store
+          <Link to="/about" className="hero-button hero-button-secondary">
+            Visit Nidhivan Atelier
           </Link>
+        </div>
+
+        <div className="hero-heritage-chips" aria-label="Store highlights">
+          <span>Pure Natural Fabrics</span>
+          <span aria-hidden="true">·</span>
+          <span>Hand Block Prints</span>
+          <span aria-hidden="true">·</span>
+          <span>Pan-India &amp; Global Delivery</span>
         </div>
       </div>
 
@@ -45,7 +57,7 @@ function HeroSection() {
         <div className="hero-image-main">
           <img
             src={mainImage}
-            alt="Yamuna Store traditional devotional clothing"
+            alt="Yamuna Store handcrafted devotional clothing"
             fetchPriority="high"
             decoding="async"
             width="540"
@@ -56,7 +68,7 @@ function HeroSection() {
         <div className="hero-image-secondary">
           <img
             src={secondaryImage}
-            alt="Yamuna Store collection"
+            alt="Yamuna Store sacred Vrindavan collection"
             fetchPriority="high"
             decoding="async"
             width="340"
@@ -66,15 +78,15 @@ function HeroSection() {
 
         <div className="radhe-badge">
           <div className="radhe-badge-inner">
-            <span className="badge-made">
-              Radhe
-            </span>
-
-            <span className="badge-slowly">
-              Radhe
-            </span>
+            <span className="badge-devanagari">॥ राधे ॥</span>
+            <span className="badge-made">Radhe</span>
+            <span className="badge-slowly">Radhe</span>
           </div>
         </div>
+      </div>
+
+      <div className="hero-bottom-wave">
+        <YamunaWaveDivider color="rgba(201, 152, 70, 0.45)" />
       </div>
     </section>
   );

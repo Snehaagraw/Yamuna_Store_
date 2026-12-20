@@ -331,12 +331,13 @@ function FeaturedProducts() {
           >
             <img src={active.image} alt={active.name} />
 
-            {active.badge && (
-              <span className="featured-product-badge">{active.badge}</span>
-            )}
-
             <div className="featured-product-info">
-              <p>{active.categoryName}</p>
+              <div className="featured-product-meta-line">
+                <p>{active.categoryName}</p>
+                {active.badge && (
+                  <span className="featured-product-badge-inline">{active.badge}</span>
+                )}
+              </div>
               <h3>{active.name}</h3>
               <div className="featured-product-bottom-row">
                 <span className="featured-product-price">

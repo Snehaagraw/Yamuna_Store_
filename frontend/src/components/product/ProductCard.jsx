@@ -1,6 +1,36 @@
 
 import { useCurrency } from "../../context/CurrencyContext";
 
+const SWATCH_COLOR_MAP = {
+  white: "#f8f6f2",
+  cream: "#f3ead8",
+  ivory: "#faf5eb",
+  black: "#1f191a",
+  pink: "#e5989b",
+  maroon: "#5e1322",
+  red: "#b91c1c",
+  blue: "#2b5b84",
+  "sky blue": "#7eb6d9",
+  "dark blue": "#1d3557",
+  yellow: "#eab308",
+  saffron: "#e07a24",
+  orange: "#ea580c",
+  green: "#2d6a4f",
+  brown: "#6f4e37",
+  "coffee brown": "#5c3d2e",
+  purple: "#6b21a8",
+  gold: "#c99846",
+};
+
+const getSwatchColor = (name = "") => {
+  const clean = String(name).toLowerCase().trim();
+  if (SWATCH_COLOR_MAP[clean]) return SWATCH_COLOR_MAP[clean];
+  for (const [k, hex] of Object.entries(SWATCH_COLOR_MAP)) {
+    if (clean.includes(k)) return hex;
+  }
+  return "#c99846";
+};
+
 function ProductCard({ product, onClick }) {
   const { formatPrice } = useCurrency();
 
@@ -183,6 +213,24 @@ function ProductCard({ product, onClick }) {
         <h3 className="product-name" title={product.name}>
           {product.name}
         </h3>
+
+        {hasColors && (
+          <div className="product-card-swatches" aria-label="Available colors">
+            {product.colors.slice(0, 4).map((colorName) => (
+              <span
+                key={colorName}
+                className={`product-swatch-dot ${
+                  isColorOutOfStock(colorName) ? "is-out" : ""
+                }`}
+                style={{ backgroundColor: getSwatchColor(colorName) }}
+                title={`${colorName}${isColorOutOfStock(colorName) ? " (Out of Stock)" : ""}`}
+              />
+            ))}
+            {product.colors.length > 4 && (
+              <span className="product-swatch-more">+{product.colors.length - 4}</span>
+            )}
+          </div>
+        )}
 
         {product.discount_label && (
           <div className="product-card-offer-pill" title={product.discount_label}>

@@ -1,5 +1,5 @@
 /* =========================================================
-   GENERIC PRODUCT COMPONENTS & SECTION HEADINGS
+   GENERIC PRODUCT CARDS — CHAMFERED HAVELI DOUBLE-GOLD EDITORIAL
    ========================================================= */
 
 .product-grid {
@@ -12,38 +12,93 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
-  border: 1px solid #f0e6e8;
-  border-radius: 12px;
+  background: #fffdf9;
+  border: 1px solid rgba(201, 152, 70, 0.36);
+  border-radius: 6px;
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  box-shadow: 0 4px 14px rgba(67, 11, 22, 0.04);
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.product-card::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(201, 152, 70, 0.16);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 4;
 }
 
 .product-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 30px rgba(114, 38, 63, 0.1);
-  border-color: rgba(114, 38, 63, 0.2);
+  transform: translateY(-5px);
+  box-shadow: 0 16px 34px rgba(94, 19, 34, 0.12);
+  border-color: rgba(201, 152, 70, 0.72);
 }
 
+/* Chamfered Top Temple Corners */
 .product-image-wrapper {
   position: relative;
   width: 100%;
-  aspect-ratio: 0.82;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
-  background: #faf8f6;
+  background: var(--cream);
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px);
 }
 
 .product-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s ease;
+  display: block;
+  transition: transform 0.55s ease, opacity 0.35s ease;
 }
 
-.product-card:hover .product-image {
+.product-image-wrapper .secondary-image {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.product-card:hover .product-image-wrapper.has-secondary .secondary-image {
+  opacity: 1;
   transform: scale(1.04);
+}
+
+.product-card:hover .product-image-wrapper:not(.has-secondary) .primary-image {
+  transform: scale(1.04);
+}
+
+.product-card-cta {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.product-card-cta span {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(67, 11, 22, 0.9);
+  border: 1px solid rgba(231, 200, 136, 0.7);
+  color: #faf5eb;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.product-card:hover .product-card-cta {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .product-image-placeholder {
@@ -52,51 +107,93 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #faf8f6;
+  background: var(--cream);
   color: var(--maroon);
   font-size: 11px;
   font-weight: 500;
 }
 
-.product-badges {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 3;
+.product-info {
+  padding: 13px 14px 15px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  flex: 1;
+  background: #fffdf9;
+  border-top: 1px solid rgba(201, 152, 70, 0.22);
 }
 
-.product-badge {
-  display: inline-flex;
-  width: fit-content;
-  padding: 5px 11px;
-  background: var(--maroon);
-  color: #ffffff;
-  font-size: 11px;
+.product-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.product-category {
+  margin: 0;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  border-radius: 9999px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  color: var(--dark-gold);
 }
 
-.product-badge.badge-special-offer {
-  background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
-  color: #ffffff;
-  font-size: 10px;
-  padding: 4px 10px;
-  text-transform: none;
-  letter-spacing: 0.02em;
-  box-shadow: 0 2px 6px rgba(185, 28, 28, 0.3);
+.product-fabric-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 0.64rem;
+  font-weight: 600;
+  border-radius: 999px;
+  background: var(--cream);
+  border: 1px solid rgba(201, 152, 70, 0.35);
+  color: var(--text-secondary);
+}
+
+.product-name {
+  margin: 2px 0 6px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-card-swatches {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 2px 0 7px;
+}
+
+.product-swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(67, 11, 22, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.product-swatch-dot.is-out {
+  opacity: 0.38;
+  position: relative;
+}
+
+.product-swatch-more {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--text-muted);
 }
 
 .product-card-offer-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin: 3px 0 6px;
+  margin: 2px 0 6px;
   padding: 3px 8px;
   font-size: 11px;
   font-weight: 600;
@@ -111,71 +208,79 @@
   white-space: nowrap;
 }
 
-
-.product-info {
-  padding: 14px 14px 16px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.product-category {
-  margin: 0 0 4px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--maroon);
-}
-
-.product-name {
-  margin: 0 0 6px;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: #111827;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 .product-card-rating {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin: 4px 0 8px;
+  margin: 4px 0 6px;
   font-size: 12px;
 }
 
 .product-card-rating .card-stars {
-  color: #f59e0b;
+  color: #d97706;
   font-size: 12px;
   letter-spacing: 1px;
 }
 
 .product-card-rating .card-rating-num {
   font-weight: 700;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .product-card-rating .card-reviews-count {
-  color: #6b7280;
-  font-size: 12px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.product-price-row {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(201, 152, 70, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .product-price {
-  margin-top: auto;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--maroon-dark);
+}
+
+.price-from-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.product-original-inr {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.product-tax-label {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.product-stock-tag.out {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #991b1b;
+  background: #fee2e2;
+  padding: 2px 7px;
+  border-radius: 4px;
 }
 
 .product-grid-empty {
   padding: 70px 20px;
   text-align: center;
   font-size: 14.5px;
-  color: #4b5563;
+  color: var(--text-secondary);
 }
 
 /* =========================================================
@@ -197,11 +302,11 @@
 
 .section-heading h2 {
   margin: 0;
-  font-size: clamp(24px, 3.2vw, 34px);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem);
   font-weight: 700;
   line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .section-description {
@@ -209,7 +314,7 @@
   margin: 14px 0 0;
   font-size: 15px;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--text-secondary);
 }
 
 /* =========================================================
@@ -226,14 +331,14 @@
 @media (max-width: 768px) {
   .product-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
+    gap: 12px;
   }
 
   .product-name {
-    font-size: 14px;
+    font-size: 0.92rem;
   }
 
   .product-price {
-    font-size: 14px;
+    font-size: 0.92rem;
   }
 }

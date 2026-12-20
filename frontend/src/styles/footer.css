@@ -5,9 +5,9 @@
 .footer {
   position: relative;
   overflow: hidden;
-  background: var(--maroon-dark);
-  color: #ffffff;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, #4a0d19 0%, #370711 100%);
+  color: #faf5eb;
+  border-top: 1px solid rgba(231, 200, 136, 0.32);
 }
 
 .footer-main {
@@ -126,11 +126,11 @@
 
 .footer-column h3 {
   margin: 0 0 18px;
-  font-size: 13.5px;
+  font-family: var(--font-display);
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #fef08a;
+  letter-spacing: 0.06em;
+  color: var(--gold-light);
 }
 
 .footer-column a {
