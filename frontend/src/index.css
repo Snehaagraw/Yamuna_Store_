@@ -88,30 +88,32 @@ img {
 
 /* ==========================================================================
    EXPLICIT DARK THEME OVERRIDE
-   Informs mobile browsers (Samsung Internet, Chrome Android) that the website
-   manages its color scheme natively, disengaging algorithmic Force-Dark inversion.
+   Informs mobile & desktop browsers that the website preserves its warm
+   Vrindavan cream, sindoor maroon, and champagne gold palette natively,
+   disengaging algorithmic Force-Dark inversion without losing cream tones.
    ========================================================================== */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: light dark;
-    color: #1f2937 !important;
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    --maroon: #72263f !important;
-    --maroon-dark: #52162b !important;
-    --maroon-light: #8a3451 !important;
-    --maroon-subtle: #fdf7f9 !important;
-    --cream: #ffffff !important;
-    --cream-soft: #f8fafc !important;
-    --bg-subtle: #faf8f6 !important;
-    --border-light: #e5e7eb !important;
-    --border-subtle: #f1f1f1 !important;
-    --text-primary: #111827 !important;
-    --text-secondary: #4b5563 !important;
-    --text-muted: #6b7280 !important;
-    --gold: #d4a34b !important;
-    --gold-dark: #b8862d !important;
-    --dark-gold: #9d7431 !important;
+    color: #1f191a !important;
+    background: #faf5eb !important;
+    background-color: #faf5eb !important;
+    --maroon: #5e1322 !important;
+    --maroon-dark: #430b16 !important;
+    --maroon-light: #7d1e31 !important;
+    --maroon-subtle: #fdf5f6 !important;
+    --cream: #faf5eb !important;
+    --cream-soft: #f4e9d8 !important;
+    --bg-subtle: #fbf7f0 !important;
+    --border-light: #e8d9ca !important;
+    --border-subtle: #efe4d6 !important;
+    --text-primary: #1f191a !important;
+    --text-secondary: #544446 !important;
+    --text-muted: #766466 !important;
+    --gold: #c99846 !important;
+    --gold-light: #e7c888 !important;
+    --gold-dark: #9d7128 !important;
+    --dark-gold: #8c621d !important;
   }
 
   html,
@@ -129,45 +131,44 @@ img {
   }
 
   html {
-    background-color: #ffffff !important;
-    background: #ffffff !important;
+    background-color: #faf5eb !important;
+    background: #faf5eb !important;
   }
 
   body {
-    background-color: #ffffff !important;
-    background: #ffffff !important;
-    color: #111827 !important;
+    background-color: #faf5eb !important;
+    background: #faf5eb !important;
+    color: #1f191a !important;
   }
 
   .hero-section {
-    background-color: #ffffff !important;
-    background: #ffffff !important;
-    color: #111827 !important;
-    border-bottom-color: #f0e6e8 !important;
+    background: radial-gradient(circle at 18% 22%, #fffcf7 0%, #faf5eb 55%, #f3e7d5 100%) !important;
+    color: #1f191a !important;
+    border-bottom-color: #e8d9ca !important;
   }
 
   .hero-content h1 {
-    color: #111827 !important;
+    color: #1f191a !important;
   }
 
   .hero-eyebrow,
   .hero-content h1 span,
   .hero-content h1 em {
-    color: #72263f !important;
+    color: #5e1322 !important;
   }
 
   .hero-description {
-    color: #4b5563 !important;
+    color: #544446 !important;
   }
 
   .announcement-bar {
-    background: #52162b !important;
-    color: #ffffff !important;
+    background: #430b16 !important;
+    color: #faf5eb !important;
   }
 
   .navbar {
-    background: rgba(255, 255, 255, 0.98) !important;
-    color: #111827 !important;
+    background: rgba(252, 248, 239, 0.98) !important;
+    color: #1f191a !important;
   }
 }
 
