@@ -3,12 +3,83 @@ import axios from "axios";
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
+const isProdEdgeHost = () => {
+  if (typeof window === "undefined") return false;
+  const h = window.location.hostname;
+  return (
+    h === "yamunastore.com" ||
+    h === "www.yamunastore.com" ||
+    h.endsWith(".pages.dev")
+  );
+};
+
+const isPublicCatalogUrl = (url = "", method = "get") => {
+  if (method !== "get") return false;
+  if (url.includes("all=true")) return false;
+  if (typeof window !== "undefined" && window.location.pathname.startsWith("/admin")) {
+    return false;
+  }
+  return (
+    url.includes("/api/products") ||
+    url.includes("/api/categories") ||
+    url.includes("/api/reviews")
+  );
+};
+
 const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 26000,
 });
+
+// Deduplicate concurrent identical public GET requests across components
+const inFlightPublicGets = new Map();
+const rawGet = api.get.bind(api);
+
+api.get = (url, config = {}) => {
+  const isCatalog = isPublicCatalogUrl(url, "get");
+  if (!isCatalog || config?.params?.fresh) {
+    return rawGet(url, config);
+  }
+
+  const key = JSON.stringify([url, config?.params || null]);
+  if (inFlightPublicGets.has(key)) {
+    return inFlightPublicGets.get(key);
+  }
+
+  const promise = rawGet(url, config).finally(() => {
+    inFlightPublicGets.delete(key);
+  });
+  inFlightPublicGets.set(key, promise);
+  return promise;
+};
+
+function clearStorefrontCachesAndRevalidateEdge() {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.removeItem("ys_cached_products_v2");
+    sessionStorage.removeItem("ys_cached_categories_v2");
+    sessionStorage.removeItem("ys_cached_featured");
+    sessionStorage.removeItem("ys_cached_collections");
+  } catch {
+    // ignore
+  }
+  if (isProdEdgeHost()) {
+    fetch("/api/products/?fresh=1", { headers: { Accept: "application/json" } }).catch(() => {});
+    fetch("/api/categories/?fresh=1", { headers: { Accept: "application/json" } }).catch(() => {});
+  }
+}
 
 api.interceptors.request.use(
   (config) => {
+    const url = config.url || "";
+    const method = (config.method || "get").toLowerCase();
+    const isCatalogGet = isPublicCatalogUrl(url, method);
+
+    // Route public storefront catalog GETs through same-origin Cloudflare Edge Cache
+    if (isCatalogGet && isProdEdgeHost()) {
+      config.baseURL = "";
+    }
+
     // Preserve any explicitly set Authorization header
     if (config.headers?.Authorization) {
       return config;
@@ -19,11 +90,8 @@ api.interceptors.request.use(
       localStorage.getItem("yamuna_store_customer_token") ||
       localStorage.getItem("customer_access_token");
 
-    const url = config.url || "";
-    const method = (config.method || "get").toLowerCase();
-
-    // Cache-busting query param to ensure browser never serves stale cached GET responses
-    if (method === "get") {
+    // Only cache-bust non-catalog GET requests (e.g. Admin & Order status checks)
+    if (method === "get" && !isCatalogGet) {
       config.params = config.params || {};
       if (!config.params._t) {
         config.params._t = Date.now();
@@ -70,22 +138,19 @@ api.interceptors.request.use(
       return config;
     }
 
-    // 3. Public GET endpoints (e.g. /api/products/, /api/categories/)
-    // Never attach an Authorization header to public browsing requests.
-    // If an expired token is attached, SimpleJWT rejects with 401 Unauthorized even on AllowAny views!
-    if (
-      method === "get" &&
-      (url.includes("/api/products/") || url.includes("/api/categories/")) &&
-      !url.includes("all=true")
-    ) {
+    // 3. Public GET endpoints (never attach expired Authorization tokens)
+    if (isCatalogGet) {
       return config;
     }
 
-    // Fallback: If customer token exists and it's an authenticated route
     if (customerToken) {
       config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${customerToken}`;
-    } else if (adminToken && !url.includes("/api/auth/customer-login") && !url.includes("/api/auth/register")) {
+    } else if (
+      adminToken &&
+      !url.includes("/api/auth/customer-login") &&
+      !url.includes("/api/auth/register")
+    ) {
       config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${adminToken}`;
     }
@@ -96,29 +161,55 @@ api.interceptors.request.use(
 );
 
 api.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
+  (response) => {
+    const method = (response.config?.method || "get").toLowerCase();
+    const url = response.config?.url || "";
     if (
-      error.response?.status === 401 &&
+      ["post", "put", "patch", "delete"].includes(method) &&
+      (url.includes("/api/products") || url.includes("/api/categories"))
+    ) {
+      clearStorefrontCachesAndRevalidateEdge();
+    }
+    return response;
+  },
+  async (error) => {
+    const originalRequest = error.config || {};
+    const status = error.response?.status;
+    const method = (originalRequest.method || "get").toLowerCase();
+    const url = originalRequest.url || "";
+
+    // Polite retry on transient cold-start / 429 / 503 errors for public catalog GETs
+    const isTransientCatalogFailure =
+      isPublicCatalogUrl(url, method) &&
+      (!error.response || status === 429 || (status >= 500 && status <= 504));
+
+    if (isTransientCatalogFailure) {
+      const retryCount = originalRequest._transientRetries || 0;
+      if (retryCount < 2) {
+        originalRequest._transientRetries = retryCount + 1;
+        const delayMs = retryCount === 0 ? 1200 : 2500;
+        await new Promise((r) => setTimeout(r, delayMs));
+        return api(originalRequest);
+      }
+    }
+
+    if (
+      status === 401 &&
       (error.response?.data?.code === "token_not_valid" ||
         error.response?.data?.detail?.includes?.("token") ||
         error.response?.data?.detail?.includes?.("valid"))
     ) {
-      // 1. If a public GET request failed due to an expired token header, retry cleanly without it
       if (
         !originalRequest._retry &&
-        originalRequest.method?.toLowerCase() === "get" &&
-        (originalRequest.url?.includes("/api/products/") ||
-          originalRequest.url?.includes("/api/categories/")) &&
-        !originalRequest.url?.includes("all=true")
+        method === "get" &&
+        (url.includes("/api/products/") || url.includes("/api/categories/")) &&
+        !url.includes("all=true")
       ) {
         originalRequest._retry = true;
-        delete originalRequest.headers.Authorization;
+        delete originalRequest.headers?.Authorization;
         return api(originalRequest);
       }
 
-      // 2. Try silent refresh for customer sessions if a refresh token is present
       const customerRefresh =
         localStorage.getItem("yamuna_store_customer_refresh") ||
         localStorage.getItem("customer_refresh_token");
@@ -126,10 +217,10 @@ api.interceptors.response.use(
       if (
         customerRefresh &&
         !originalRequest._retry &&
-        !originalRequest.url?.includes("/api/auth/token/refresh/") &&
-        !originalRequest.url?.includes("/api/auth/login") &&
-        !originalRequest.url?.includes("/api/auth/customer-login") &&
-        !originalRequest.url?.includes("/api/auth/register")
+        !url.includes("/api/auth/token/refresh/") &&
+        !url.includes("/api/auth/login") &&
+        !url.includes("/api/auth/customer-login") &&
+        !url.includes("/api/auth/register")
       ) {
         try {
           originalRequest._retry = true;
@@ -151,12 +242,11 @@ api.interceptors.response.use(
             originalRequest.headers.Authorization = `Bearer ${newAccess}`;
             return api(originalRequest);
           }
-        } catch (refreshErr) {
+        } catch {
           console.warn("Silent token refresh failed; session expired.");
         }
       }
 
-      // 3. If refresh failed or was an admin session, clean up expired tokens
       const authHeader = originalRequest?.headers?.Authorization || "";
       const adminToken = localStorage.getItem("admin_access_token");
       const customerToken =

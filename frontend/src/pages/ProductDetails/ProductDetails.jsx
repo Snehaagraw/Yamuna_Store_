@@ -49,9 +49,33 @@ function ProductDetails() {
   const { addToCart, cartItems } = useCart();
   const { formatPrice, selectedCurrency } = useCurrency();
 
-  const [product, setProduct] = useState(null);
+  const findCachedProduct = (targetId) => {
+    try {
+      const cachedAll = sessionStorage.getItem("ys_cached_products_v2");
+      if (cachedAll) {
+        const list = JSON.parse(cachedAll);
+        if (Array.isArray(list)) {
+          const hit = list.find((p) => String(p.id) === String(targetId));
+          if (hit) return hit;
+        }
+      }
+      const cachedFeatured = sessionStorage.getItem("ys_cached_featured");
+      if (cachedFeatured) {
+        const list = JSON.parse(cachedFeatured);
+        if (Array.isArray(list)) {
+          const hit = list.find((p) => String(p.id) === String(targetId));
+          if (hit) return hit;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  };
+
+  const [product, setProduct] = useState(() => findCachedProduct(id));
   const [selectedImage, setSelectedImage] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !findCachedProduct(id));
   const [error, setError] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
@@ -71,18 +95,32 @@ function ProductDetails() {
   }, [product, cartItems, selectedSize, selectedColor]);
 
   useEffect(() => {
+    let isMounted = true;
+    const cachedHit = findCachedProduct(id);
+    if (cachedHit) {
+      setProduct(cachedHit);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+
     const fetchProduct = async () => {
       try {
-        setLoading(true);
         setError("");
 
         const response = await api.get(`/api/products/${id}/`);
-        setProduct(response.data);
+        if (isMounted && response.data) {
+          setProduct(response.data);
+        }
       } catch (err) {
         console.error("Failed to load product details:", err);
-        setError("We couldn't find this product.");
+        if (isMounted && !cachedHit) {
+          setError("We couldn't find this product.");
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
@@ -91,12 +129,15 @@ function ProductDetails() {
     // Auto-refresh when user switches back to this tab
     const handleFocus = () => {
       api.get(`/api/products/${id}/`).then((res) => {
-        if (res.data) setProduct(res.data);
+        if (isMounted && res.data) setProduct(res.data);
       }).catch(() => {});
     };
 
     window.addEventListener("focus", handleFocus);
-    return () => window.removeEventListener("focus", handleFocus);
+    return () => {
+      isMounted = false;
+      window.removeEventListener("focus", handleFocus);
+    };
   }, [id]);
 
   useEffect(() => {

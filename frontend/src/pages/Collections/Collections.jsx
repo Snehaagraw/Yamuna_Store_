@@ -136,13 +136,57 @@ function Collections() {
 
   const [activeSection, setActiveSection] = useState(initialSection);
   const [activeCategory, setActiveCategory] = useState(rawCategoryParam || "All");
-  const [categories, setCategories] = useState([]);
-  const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
-  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState(() => {
+    try {
+      const cached = sessionStorage.getItem("ys_cached_categories_v2");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [];
+  });
+  const [isCategoriesLoading, setIsCategoriesLoading] = useState(() => {
+    try {
+      const cached = sessionStorage.getItem("ys_cached_categories_v2");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) return false;
+      }
+    } catch {
+      // ignore
+    }
+    return true;
+  });
+  const [products, setProducts] = useState(() => {
+    try {
+      const cached = sessionStorage.getItem("ys_cached_products_v2");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [];
+  });
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get("search") || "");
   const [sortBy, setSortBy] = useState("Featured");
   const [onlyInStock, setOnlyInStock] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => {
+    try {
+      const cached = sessionStorage.getItem("ys_cached_products_v2");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) return false;
+      }
+    } catch {
+      // ignore
+    }
+    return true;
+  });
   const [error, setError] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [gridColumns, setGridColumns] = useState(3);
@@ -214,10 +258,15 @@ function Collections() {
     let isMounted = true;
     const fetchCategories = async () => {
       try {
-        setIsCategoriesLoading(true);
+        if (categories.length === 0) setIsCategoriesLoading(true);
         const response = await api.get("/api/categories/");
         if (isMounted && Array.isArray(response.data)) {
           setCategories(response.data);
+          try {
+            sessionStorage.setItem("ys_cached_categories_v2", JSON.stringify(response.data));
+          } catch {
+            // ignore
+          }
         }
       } catch (err) {
         console.error("Failed to fetch dynamic categories in Collections:", err);
@@ -236,24 +285,41 @@ function Collections() {
 
   // Fetch products
   useEffect(() => {
+    let isMounted = true;
     const fetchProducts = async () => {
       try {
-        setLoading(true);
+        if (products.length === 0) setLoading(true);
         setError("");
 
         const response = await api.get("/api/products/");
-        setProducts(Array.isArray(response.data) ? response.data : []);
+        if (!isMounted) return;
+        const list = Array.isArray(response.data) ? response.data : [];
+        setProducts(list);
+        if (list.length > 0) {
+          try {
+            sessionStorage.setItem("ys_cached_products_v2", JSON.stringify(list));
+          } catch {
+            // ignore
+          }
+        }
       } catch (err) {
         console.error("Failed to fetch products:", err);
-        setError(
-          "Unable to load the collection. Please make sure the backend server is running."
-        );
+        if (isMounted && products.length === 0) {
+          setError(
+            "Unable to load the collection right now. The server may be waking up — please refresh in a few seconds."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchProducts();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Calculate product counts per Sub-Section
