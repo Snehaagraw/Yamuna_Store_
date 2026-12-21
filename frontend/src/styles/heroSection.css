@@ -267,12 +267,12 @@
 
 .radhe-badge {
   position: absolute;
-  z-index: 12;
-  width: 112px;
-  height: 112px;
+  z-index: 1100;
+  width: 116px;
+  height: 116px;
   left: 20%;
   bottom: 5%;
-  animation: badgeFloat 4s ease-in-out infinite;
+  animation: badgeFloat 3.6s ease-in-out infinite;
 }
 
 .radhe-badge-inner {
@@ -321,14 +321,7 @@
     transform: translateY(0) rotate(-8deg);
   }
   50% {
-    transform: translateY(-7px) rotate(-5deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-image-main,
-  .radhe-badge {
-    animation: none;
+    transform: translateY(-10px) rotate(-4deg);
   }
 }
 
