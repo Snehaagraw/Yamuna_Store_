@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BrandEmblem, DiamondDivider } from "./BrandLogo";
+import { DiamondDivider } from "./BrandLogo";
 import palaceArchArt from "../../assets/images/vrindavanPalaceArch.webp";
 
 function AboutSection() {
@@ -20,9 +20,6 @@ function AboutSection() {
         </div>
 
         <div className="about-section-copy">
-          <div className="about-crest-badge">
-            <BrandEmblem size={42} theme="light" />
-          </div>
           <p className="about-hindi-motto">॥ वृन्दावन से विश्व तक ॥</p>
           <h2 className="about-section-title">
             From <span>Vrindavan</span> to the <em>world.</em>
