@@ -237,6 +237,13 @@
    REVIEW MODAL STYLES
    ========================================================= */
 
+html.ys-modal-open,
+body.ys-modal-open,
+body.ys-modal-open .app {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
 .review-modal-backdrop {
   position: fixed;
   inset: 0;

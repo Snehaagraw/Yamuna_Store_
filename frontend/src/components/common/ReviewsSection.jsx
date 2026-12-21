@@ -37,14 +37,18 @@ function ReviewsSection() {
     };
   }, []);
 
-  // Lock background page scroll and support Escape key while modal is open
+  // Lock background page scroll (fixed-body lock + overflow class) and support Escape key while modal is open
   useEffect(() => {
     if (!isModalOpen) return;
 
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    const prevBodyOverflow = document.body.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
+    const savedScrollY = window.scrollY;
+    document.documentElement.classList.add("ys-modal-open");
+    document.body.classList.add("ys-modal-open");
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${savedScrollY}px`;
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -54,8 +58,14 @@ function ReviewsSection() {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.classList.remove("ys-modal-open");
+      document.body.classList.remove("ys-modal-open");
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.left = "";
+      document.body.style.right = "";
+      document.body.style.width = "";
+      window.scrollTo({ top: savedScrollY, behavior: "instant" });
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isModalOpen]);
