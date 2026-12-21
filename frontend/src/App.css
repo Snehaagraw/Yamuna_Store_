@@ -4,8 +4,10 @@
 
 @import "./styles/navbar.css";
 @import "./styles/heroSection.css";
+@import "./styles/originBanner.css";
 @import "./styles/trustRibbon.css";
 @import "./styles/collections.css";
+@import "./styles/newArrivals.css";
 @import "./styles/featuredProducts.css";
 @import "./styles/aboutSection.css";
 @import "./styles/genericProduct.css";

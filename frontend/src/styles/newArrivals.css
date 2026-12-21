@@ -1,0 +1,199 @@
+/* =========================================================
+   NEW ARRIVALS SHOWCASE — PEACOCK & PALACE ARCH BACKDROP
+   ========================================================= */
+
+.new-arrivals-band {
+  position: relative;
+  overflow: hidden;
+  padding: 78px 5vw 82px;
+  background-color: #13223b;
+  border-top: 2px solid rgba(231, 200, 136, 0.45);
+  border-bottom: 2px solid rgba(231, 200, 136, 0.45);
+}
+
+.new-arrivals-backdrop {
+  position: absolute;
+  inset: 0;
+  background-image: var(--arch-bg);
+  background-size: 460px auto;
+  background-position: center top;
+  background-repeat: repeat-x;
+  opacity: 0.34;
+  filter: saturate(1.1);
+  pointer-events: none;
+}
+
+.new-arrivals-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(16, 30, 54, 0.72) 0%,
+    rgba(13, 24, 44, 0.88) 70%,
+    rgba(11, 20, 38, 0.94) 100%
+  );
+  pointer-events: none;
+}
+
+.new-arrivals-inner {
+  position: relative;
+  z-index: 3;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.new-arrivals-header {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 38px;
+}
+
+.new-arrivals-eyebrow {
+  display: block;
+  font-family: var(--font-devanagari);
+  font-size: 1.05rem;
+  color: var(--gold-light);
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.new-arrivals-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.6rem);
+  font-weight: 700;
+  color: #faf5eb;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.new-arrivals-sub {
+  margin: 0 auto;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: rgba(250, 245, 235, 0.84);
+}
+
+.new-arrivals-rail-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.new-arrivals-rail {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 6px 4px 12px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+
+.new-arrivals-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.new-arrivals-slot {
+  flex: 0 0 calc((100% - 60px) / 4);
+  min-width: 225px;
+  scroll-snap-align: start;
+}
+
+.new-arrivals-arrow {
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(231, 200, 136, 0.65);
+  background: rgba(250, 245, 235, 0.94);
+  color: #13223b;
+  font-size: 24px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.new-arrivals-arrow:hover {
+  background: var(--gold-light);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.new-arrivals-arrow.is-prev {
+  left: -14px;
+}
+
+.new-arrivals-arrow.is-next {
+  right: -14px;
+}
+
+.new-arrivals-ctas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.new-arrivals-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 24px;
+  border-radius: 999px;
+  background: #faf5eb;
+  color: #13223b;
+  border: 1.5px solid var(--gold-light);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all 0.22s ease;
+}
+
+.new-arrivals-pill:hover {
+  background: var(--gold-light);
+  color: var(--maroon-dark);
+  transform: translateY(-2px);
+}
+
+.new-arrivals-pill.is-outline {
+  background: rgba(19, 34, 59, 0.55);
+  color: #faf5eb;
+  border-color: rgba(231, 200, 136, 0.7);
+}
+
+.new-arrivals-pill.is-outline:hover {
+  background: var(--gold-light);
+  color: #13223b;
+}
+
+@media (max-width: 1024px) {
+  .new-arrivals-slot {
+    flex: 0 0 calc((100% - 36px) / 3);
+  }
+}
+
+@media (max-width: 720px) {
+  .new-arrivals-band {
+    padding: 58px 5vw 64px;
+  }
+
+  .new-arrivals-slot {
+    flex: 0 0 66vw;
+    min-width: 210px;
+  }
+
+  .new-arrivals-arrow {
+    display: none;
+  }
+}

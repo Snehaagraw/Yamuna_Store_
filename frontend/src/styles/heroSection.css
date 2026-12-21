@@ -6,11 +6,11 @@
   position: relative;
   min-height: calc(100dvh - 110px);
   display: grid;
-  grid-template-columns: 46% 50%;
-  gap: 4%;
+  grid-template-columns: minmax(0, 44%) minmax(0, 54%);
+  gap: 2%;
   align-items: center;
   overflow: hidden;
-  padding: 155px 5vw 72px;
+  padding: 150px 5vw 68px;
   background: radial-gradient(circle at 18% 22%, #fffcf7 0%, #faf5eb 55%, #f3e7d5 100%);
   color: var(--text-primary);
 }
@@ -192,18 +192,18 @@
 
 .hero-visual {
   position: relative;
-  width: min(630px, 100%);
-  height: min(620px, 68dvh);
-  min-height: 480px;
-  justify-self: center;
+  width: min(580px, 100%);
+  height: min(600px, 66dvh);
+  min-height: 460px;
+  justify-self: start;
 }
 
 .hero-image-main {
   position: absolute;
   z-index: 3;
-  width: 50%;
-  height: 82%;
-  right: 24%;
+  width: 53%;
+  height: 83%;
+  left: 6%;
   top: 2%;
   overflow: hidden;
   border: 6px solid rgba(201, 152, 70, 0.88);
@@ -243,8 +243,8 @@
   z-index: 2;
   width: 50%;
   height: 82%;
-  left: 50%;
-  bottom: -3%;
+  left: 44%;
+  bottom: -2%;
   overflow: hidden;
   border: 6px solid rgba(231, 200, 136, 0.85);
   border-radius: 10% 10% 58% 58% / 7% 7% 45% 45%;
@@ -268,10 +268,10 @@
 .radhe-badge {
   position: absolute;
   z-index: 1100;
-  width: 116px;
-  height: 116px;
-  left: 20%;
-  bottom: 5%;
+  width: 114px;
+  height: 114px;
+  left: -3%;
+  bottom: 6%;
   animation: badgeFloat 3.6s ease-in-out infinite;
 }
 

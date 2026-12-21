@@ -1,0 +1,78 @@
+/* =========================================================
+   ORIGIN BANNER — BRIJ HERITAGE STORY PAUSE
+   ========================================================= */
+
+.origin-banner-section {
+  position: relative;
+  padding: 58px 6vw;
+  background: linear-gradient(180deg, #faf5eb 0%, #f4ead9 100%);
+  border-bottom: 1px solid rgba(201, 152, 70, 0.35);
+  text-align: center;
+}
+
+.origin-banner-inner {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.origin-banner-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #1f4a4a;
+  text-transform: uppercase;
+}
+
+.origin-banner-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 1.2rem + 1.5vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--maroon-dark);
+  text-wrap: balance;
+}
+
+.origin-banner-title em {
+  color: var(--maroon);
+  font-style: italic;
+  font-weight: 600;
+}
+
+.origin-banner-copy {
+  max-width: 58ch;
+  margin: 0 auto 20px;
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.origin-banner-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--maroon);
+  padding-bottom: 4px;
+  border-bottom: 1.5px solid var(--gold-dark);
+  transition: color 0.2s ease, gap 0.2s ease;
+}
+
+.origin-banner-link:hover {
+  color: var(--maroon-dark);
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .origin-banner-section {
+    padding: 44px 5vw;
+  }
+}

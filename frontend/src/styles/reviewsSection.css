@@ -5,10 +5,10 @@
 .reviews-section {
   position: relative;
   z-index: 2;
-  padding: 85px 6vw 95px;
-  background: #faf8f6;
+  padding: 82px 6vw 90px;
+  background: var(--cream);
   color: var(--text-primary);
-  border-bottom: 1px solid #f0e6e8;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .reviews-container {
@@ -19,31 +19,33 @@
 .reviews-header {
   text-align: center;
   max-width: 640px;
-  margin: 0 auto 50px;
+  margin: 0 auto 48px;
 }
 
 .reviews-eyebrow {
   display: block;
-  margin-bottom: 12px;
-  font-size: 12px;
+  margin-bottom: 10px;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  color: var(--maroon);
+  letter-spacing: 0.18em;
+  color: var(--dark-gold);
   text-transform: uppercase;
 }
 
 .reviews-header h2 {
   margin: 0 0 14px;
-  font-size: clamp(26px, 3.5vw, 36px);
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 1.3rem + 1.6vw, 2.45rem);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .reviews-header h2 em {
   color: var(--maroon);
-  font-style: normal;
+  font-style: italic;
+  font-weight: 600;
 }
 
 .reviews-intro {

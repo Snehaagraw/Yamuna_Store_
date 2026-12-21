@@ -4,8 +4,10 @@ import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-route
 
 import Navbar from "./components/navbar/Navbar";
 import HeroSection from "./components/common/HeroSection";
+import OriginBanner from "./components/common/OriginBanner";
 import TrustRibbon from "./components/common/TrustRibbon";
 import CollectionsSection from "./components/common/CollectionsSection";
+import NewArrivalsSection from "./components/product/NewArrivalsSection";
 import FeaturedProducts from "./components/product/FeaturedProducts";
 import ReviewsSection from "./components/common/ReviewsSection";
 import AboutSection from "./components/common/AboutSection";
@@ -134,10 +136,12 @@ function HomePage() {
       <Navbar />
       <main>
         <HeroSection />
-        <TrustRibbon />
+        <OriginBanner />
         <CollectionsSection />
+        <NewArrivalsSection />
         <FeaturedProducts />
         <AboutSection />
+        <TrustRibbon />
         <ReviewsSection />
       </main>
       <Footer />
