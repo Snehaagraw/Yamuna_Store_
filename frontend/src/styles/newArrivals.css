@@ -5,7 +5,7 @@
 .new-arrivals-band {
   position: relative;
   overflow: hidden;
-  padding: 50px 5vw 54px;
+  padding: 32px 5vw 34px;
   background-color: #460b16;
   border-top: 2px solid rgba(201, 152, 70, 0.6);
   border-bottom: 2px solid rgba(201, 152, 70, 0.6);
@@ -38,29 +38,29 @@
 .new-arrivals-inner {
   position: relative;
   z-index: 3;
-  max-width: 1120px;
+  max-width: 1040px;
   margin: 0 auto;
 }
 
 .new-arrivals-header {
   text-align: center;
-  max-width: 600px;
-  margin: 0 auto 24px;
+  max-width: 580px;
+  margin: 0 auto 16px;
 }
 
 .new-arrivals-eyebrow {
   display: block;
   font-family: var(--font-devanagari);
-  font-size: 0.98rem;
+  font-size: 0.92rem;
   color: var(--gold-light);
   letter-spacing: 0.08em;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .new-arrivals-header h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.65rem, 1.25rem + 1.4vw, 2.25rem);
+  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
   font-weight: 700;
   color: #faf5eb;
   line-height: 1.15;
@@ -68,13 +68,13 @@
 }
 
 .new-arrivals-header .ys-diamond-divider {
-  margin: 10px auto !important;
+  margin: 7px auto !important;
 }
 
 .new-arrivals-sub {
   margin: 0 auto;
-  font-size: 0.88rem;
-  line-height: 1.55;
+  font-size: 0.84rem;
+  line-height: 1.45;
   color: rgba(250, 245, 235, 0.84);
 }
 
@@ -113,11 +113,11 @@
 }
 
 .new-arrivals-slot .product-image-wrapper {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1.12;
 }
 
 .new-arrivals-slot .product-info {
-  padding: 10px 12px 12px;
+  padding: 8px 11px 10px;
 }
 
 .new-arrivals-slot .product-name {
@@ -164,14 +164,14 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 22px;
+  margin-top: 16px;
 }
 
 .new-arrivals-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 22px;
+  padding: 9px 20px;
   border-radius: 999px;
   background: #faf5eb;
   color: var(--maroon-dark);

@@ -723,7 +723,12 @@ function Collections() {
               <div className="sidebar-filter-block">
                 <h4 className="sidebar-block-title">Search Catalog</h4>
                 <div className="sidebar-search-wrap">
-                  <span className="deck-search-icon" aria-hidden="true">🔍</span>
+                  <span className="deck-search-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="11" cy="11" r="7" />
+                      <line x1="20" y1="20" x2="16.2" y2="16.2" />
+                    </svg>
+                  </span>
                   <input
                     type="search"
                     className="sidebar-search-input"

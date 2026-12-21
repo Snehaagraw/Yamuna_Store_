@@ -353,7 +353,10 @@
 .sidebar-search-wrap .deck-search-icon {
   position: absolute;
   left: 11px;
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--maroon);
+  opacity: 0.72;
   pointer-events: none;
 }
 
@@ -971,22 +974,33 @@
   }
 
   .subsections-tabs-wrapper {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    overflow-x: auto;
     gap: 8px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .subsections-tabs-wrapper::-webkit-scrollbar {
+    display: none;
   }
 
   .subsection-tab-btn {
-    padding: 10px 10px;
-    gap: 8px;
-  }
-
-  .subsection-tab-icon {
-    width: 30px;
-    height: 30px;
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    gap: 7px;
   }
 
   .subsection-tab-title {
-    font-size: 0.88rem;
+    overflow: visible;
+    text-overflow: unset;
+    font-size: 0.86rem;
+  }
+
+  .subsection-tab-icon {
+    width: 26px;
+    height: 26px;
   }
 
   .subsection-tab-tag {
