@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import api from "../../api/client";
 import "../../styles/reviewsSection.css";
 
@@ -7,6 +8,7 @@ function ReviewsSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
 
   const [form, setForm] = useState({
     name: "",
@@ -35,12 +37,42 @@ function ReviewsSection() {
     };
   }, []);
 
+  // Lock background page scroll and support Escape key while modal is open
+  useEffect(() => {
+    if (!isModalOpen) return;
+
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsModalOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isModalOpen]);
+
+  const handleOpenModal = () => {
+    setErrorMsg("");
+    setSuccessMsg("");
+    setIsModalOpen(true);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.comment.trim()) return;
 
     try {
       setSubmitting(true);
+      setErrorMsg("");
       const res = await api.post("/api/reviews/", {
         name: form.name.trim(),
         location: form.location.trim() || "India",
@@ -59,6 +91,7 @@ function ReviewsSection() {
       }, 2500);
     } catch (err) {
       console.error("Failed to submit review:", err);
+      setErrorMsg("Unable to post review right now. Please try again in a moment.");
     } finally {
       setSubmitting(false);
     }
@@ -84,7 +117,7 @@ function ReviewsSection() {
           <button
             type="button"
             className="write-store-review-btn"
-            onClick={() => setIsModalOpen(true)}
+            onClick={handleOpenModal}
           >
             ✍️ Write a Review / Share Your Blessing
           </button>
@@ -135,7 +168,7 @@ function ReviewsSection() {
             <button
               type="button"
               className="write-store-review-btn write-first-btn"
-              onClick={() => setIsModalOpen(true)}
+              onClick={handleOpenModal}
             >
               ✍️ Write the First Review
             </button>
@@ -151,131 +184,136 @@ function ReviewsSection() {
         </div>
       </div>
 
-      {/* Write a Review Modal */}
-      {isModalOpen && (
-        <div className="review-modal-backdrop" onClick={() => setIsModalOpen(false)}>
-          <div
-            className="review-modal-card"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="review-modal-header">
-              <div>
-                <span className="modal-om">॥ राधे राधे ॥</span>
-                <h3>Share Your Devotional Experience</h3>
-              </div>
-              <button
-                type="button"
-                className="review-modal-close"
-                onClick={() => setIsModalOpen(false)}
-              >
-                ✕
-              </button>
-            </div>
-
-            {successMsg ? (
-              <div className="review-modal-success">
-                <span className="success-icon">🌸</span>
-                <h4>{successMsg}</h4>
-                <p>May Sri Sri Radha Shyamsundar bless your devotional journey.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="review-modal-form">
-                <div className="rating-select-group">
-                  <label>Your Star Rating *</label>
-                  <div className="interactive-star-picker">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <button
-                        type="button"
-                        key={star}
-                        className={`star-pick-btn ${
-                          form.rating >= star ? "filled" : ""
-                        }`}
-                        onClick={() => setForm({ ...form, rating: star })}
-                      >
-                        ★
-                      </button>
-                    ))}
-                    <span className="star-rating-label">
-                      {form.rating === 5
-                        ? "5 Stars · Divine / Exceptional"
-                        : form.rating === 4
-                        ? "4 Stars · Very Good"
-                        : `${form.rating} Stars`}
-                    </span>
-                  </div>
+      {/* Write a Review Modal rendered in Portal outside section stacking context */}
+      {isModalOpen &&
+        createPortal(
+          <div className="review-modal-backdrop" onClick={() => setIsModalOpen(false)}>
+            <div
+              className="review-modal-card"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="review-modal-title"
+            >
+              <div className="review-modal-header">
+                <div>
+                  <span className="modal-om">॥ राधे राधे ॥</span>
+                  <h3 id="review-modal-title">Share Your Devotional Experience</h3>
                 </div>
+                <button
+                  type="button"
+                  className="review-modal-close"
+                  onClick={() => setIsModalOpen(false)}
+                  aria-label="Close review form"
+                >
+                  ✕
+                </button>
+              </div>
 
-                <div className="review-form-row">
+              {successMsg ? (
+                <div className="review-modal-success">
+                  <span className="success-icon">🌸</span>
+                  <h4>{successMsg}</h4>
+                  <p>May Sri Sri Radha Shyamsundar bless your devotional journey.</p>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="review-modal-form">
+                  {errorMsg && <p className="review-modal-error">{errorMsg}</p>}
+                  <div className="rating-select-group">
+                    <label>Your Star Rating *</label>
+                    <div className="interactive-star-picker">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          type="button"
+                          key={star}
+                          className={`star-pick-btn ${
+                            form.rating >= star ? "filled" : ""
+                          }`}
+                          onClick={() => setForm({ ...form, rating: star })}
+                        >
+                          ★
+                        </button>
+                      ))}
+                      <span className="star-rating-label">
+                        {form.rating === 5
+                          ? "5 Stars · Divine / Exceptional"
+                          : form.rating === 4
+                          ? "4 Stars · Very Good"
+                          : `${form.rating} Stars`}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="review-form-row">
+                    <div className="review-form-field">
+                      <label>Your Name *</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Radha Priya Dasi"
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div className="review-form-field">
+                      <label>Your City / Temple *</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Mumbai / ISKCON London"
+                        value={form.location}
+                        onChange={(e) =>
+                          setForm({ ...form, location: e.target.value })
+                        }
+                        required
+                      />
+                    </div>
+                  </div>
+
                   <div className="review-form-field">
-                    <label>Your Name *</label>
+                    <label>Review Headline</label>
                     <input
                       type="text"
-                      placeholder="e.g. Radha Priya Dasi"
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      required
+                      placeholder="e.g. Blessed quality, pristine stitching"
+                      value={form.title}
+                      onChange={(e) => setForm({ ...form, title: e.target.value })}
                     />
                   </div>
+
                   <div className="review-form-field">
-                    <label>Your City / Temple *</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Mumbai / ISKCON London"
-                      value={form.location}
+                    <label>Your Devotional Review *</label>
+                    <textarea
+                      rows={4}
+                      placeholder="Describe the fabric feel, drape, packaging, or parikrama experience..."
+                      value={form.comment}
                       onChange={(e) =>
-                        setForm({ ...form, location: e.target.value })
+                        setForm({ ...form, comment: e.target.value })
                       }
                       required
                     />
                   </div>
-                </div>
 
-                <div className="review-form-field">
-                  <label>Review Headline</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Blessed quality, pristine stitching"
-                    value={form.title}
-                    onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  />
-                </div>
-
-                <div className="review-form-field">
-                  <label>Your Devotional Review *</label>
-                  <textarea
-                    rows={4}
-                    placeholder="Describe the fabric feel, drape, packaging, or parikrama experience..."
-                    value={form.comment}
-                    onChange={(e) =>
-                      setForm({ ...form, comment: e.target.value })
-                    }
-                    required
-                  />
-                </div>
-
-                <div className="review-modal-actions">
-                  <button
-                    type="button"
-                    className="modal-cancel-btn"
-                    onClick={() => setIsModalOpen(false)}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="modal-submit-btn"
-                    disabled={submitting}
-                  >
-                    {submitting ? "Submitting Blessing..." : "Post Review ✓"}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
+                  <div className="review-modal-actions">
+                    <button
+                      type="button"
+                      className="modal-cancel-btn"
+                      onClick={() => setIsModalOpen(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="modal-submit-btn"
+                      disabled={submitting}
+                    >
+                      {submitting ? "Submitting Blessing..." : "Post Review ✓"}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
