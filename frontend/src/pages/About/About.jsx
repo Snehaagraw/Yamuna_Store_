@@ -127,11 +127,6 @@ function About() {
               ===================================================== */}
           <div className="about-storefront-frame">
             <div className="storefront-card">
-              <div className="storefront-card-top-tag">
-                <span className="top-tag-om">॥ श्री राधेश्याम ॥</span>
-                <span className="top-tag-text">VRINDAVAN ATELIER · EST. 2014</span>
-              </div>
-
               <div className="storefront-image-wrap">
                 {displayImage ? (
                   <img
