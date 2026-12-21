@@ -23,7 +23,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.2em;
-  color: #1f4a4a;
+  color: var(--maroon);
   text-transform: uppercase;
 }
 

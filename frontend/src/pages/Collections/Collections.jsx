@@ -1,10 +1,14 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import api from "../../api/client";
 
 import Navbar from "../../components/navbar/Navbar";
 import Footer from "../../components/footer/Footer";
 import ProductGrid from "../../components/product/ProductGrid";
+import collectionCover1 from "../../assets/images/collectionCover1.webp";
+import collectionCover2 from "../../assets/images/collectionCover2.webp";
+import collectionCover5 from "../../assets/images/collectionCover5.webp";
+import palaceArchArt from "../../assets/images/vrindavanPalaceArch.webp";
 import {
   IconLotus,
   IconWomensAttire,
@@ -14,6 +18,12 @@ import {
 } from "../../components/common/SacredIcons";
 
 import "./Collections.css";
+
+const LOOKBOOK_HIGHLIGHTS = [
+  { label: "Gopi Dress", category: "Gopi Dress", image: collectionCover1 },
+  { label: "Sarees", category: "Sarees", image: collectionCover2 },
+  { label: "Dhoti Kurta", category: "Dhoti Kurta", image: collectionCover5 },
+];
 
 const SUBSECTIONS = [
   { key: "all", label: "All Creations", icon: <IconLotus size={22} />, tag: "Complete Catalog" },
@@ -205,26 +215,7 @@ function Collections() {
   const [maxPrice, setMaxPrice] = useState("");
   const [customMinInput, setCustomMinInput] = useState("");
   const [customMaxInput, setCustomMaxInput] = useState("");
-  const [isPriceFilterOpen, setIsPriceFilterOpen] = useState(false);
-  const priceDropdownRef = useRef(null);
-
-  // Close price popover on outside click
-  useEffect(() => {
-    const handleOutsideClick = (e) => {
-      if (
-        priceDropdownRef.current &&
-        !priceDropdownRef.current.contains(e.target)
-      ) {
-        setIsPriceFilterOpen(false);
-      }
-    };
-    if (isPriceFilterOpen) {
-      document.addEventListener("mousedown", handleOutsideClick);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-    };
-  }, [isPriceFilterOpen]);
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
   // Sync state if URL search params change externally (e.g. Navbar click)
   useEffect(() => {
@@ -473,7 +464,6 @@ function Collections() {
     setMaxPrice(preset.max);
     setCustomMinInput(preset.min);
     setCustomMaxInput(preset.max);
-    setIsPriceFilterOpen(false);
   };
 
   const handleApplyCustomPrice = (e) => {
@@ -484,7 +474,6 @@ function Collections() {
     setMinPrice(cleanMin);
     setMaxPrice(cleanMax);
     setPriceRangePreset(cleanMin || cleanMax ? "custom" : "all");
-    setIsPriceFilterOpen(false);
   };
 
   const handleClearPriceFilter = () => {
@@ -502,7 +491,7 @@ function Collections() {
     setSearchTerm("");
     setOnlyInStock(false);
     handleClearPriceFilter();
-    setIsPriceFilterOpen(false);
+    setIsMobileFiltersOpen(false);
     const newParams = new URLSearchParams(searchParams);
     newParams.delete("section");
     newParams.delete("category");
@@ -623,34 +612,57 @@ function Collections() {
       <Navbar />
 
       <main className="collections-page">
-        {/* Collections Hero Header */}
-        <section className="collections-hero">
+        {/* Collections Top Lookbook Hero */}
+        <section
+          className="collections-hero"
+          style={{ "--hero-arch-art": `url(${palaceArchArt})` }}
+        >
+          <div className="collections-hero-backdrop" aria-hidden="true" />
           <div className="collections-hero-inner">
-            <span className="collections-eyebrow">
-              {currentHero.eyebrow}
-            </span>
-
-            <h1>{currentHero.title}</h1>
-
-            <p>{currentHero.subtitle}</p>
-
-            {/* Micro Trust Ribbon */}
-            <div className="collections-hero-ribbon">
-              <span className="hero-ribbon-item">
-                🌸 Consecrated in Sri Dham Vrindavan
+            <div className="collections-hero-text">
+              <span className="collections-eyebrow">
+                {currentHero.eyebrow}
               </span>
-              <span className="hero-ribbon-item">
-                📦 Pan-India & Global Express Delivery
-              </span>
-              <span className="hero-ribbon-item">
-                ⚖️ Weight-Calculated Shipping
-              </span>
+
+              <h1>{currentHero.title}</h1>
+
+              <p>{currentHero.subtitle}</p>
+
+              <div className="collections-hero-ribbon">
+                <span className="hero-ribbon-item">
+                  🌸 Consecrated in Sri Vrindavan Dham
+                </span>
+                <span className="hero-ribbon-item">
+                  📦 Pan-India &amp; Global Express
+                </span>
+                <span className="hero-ribbon-item">
+                  ⚖️ Fair Weight Shipping
+                </span>
+              </div>
+            </div>
+
+            {/* Staggered Gold-Bordered Lookbook Frames (Top Collection Showcase) */}
+            <div className="collections-hero-lookbook" aria-label="Featured collections preview">
+              {LOOKBOOK_HIGHLIGHTS.map((card, i) => (
+                <button
+                  key={card.category}
+                  type="button"
+                  className={`hero-lookbook-arch arch-pos-${i + 1}`}
+                  onClick={() => handleCategoryClick(card.category)}
+                  title={`Explore ${card.label}`}
+                >
+                  <img src={card.image} alt={card.label} />
+                  <span className="hero-lookbook-caption">{card.label}</span>
+                </button>
+              ))}
             </div>
           </div>
+
+          <div className="collections-hero-scallop" aria-hidden="true" />
         </section>
 
         <section className="collections-content">
-          {/* 1. Tactile Wardrobe Switcher (Women, Men, Kids, All) */}
+          {/* 1. Horizontal Wardrobe Section Tabs */}
           <div className="collections-subsections-nav">
             <div className="subsections-tabs-wrapper">
               {SUBSECTIONS.map((sec) => {
@@ -679,407 +691,434 @@ function Collections() {
             </div>
           </div>
 
-          {/* 2. Sticky Handsy Control Deck */}
-          <div className="collections-sticky-deck">
-            {/* Upper Rail: Horizontal Swipeable Category Pills */}
-            <div className="deck-category-rail">
-              <span className="rail-label">Categories:</span>
-              <div className="deck-pills-scroll">
-                {displayedCategories.map((catName, index) => {
-                  const isSelected =
-                    index === 0
-                      ? isFirstPillActive
-                      : normalizeText(activeCategory) === normalizeText(catName);
-                  const count = categoryCounts[catName];
+          {/* 2. Two-Column Catalog Layout: Left Vertical Sidebar + Right Product Grid */}
+          <div className="collections-catalog-layout">
+            {/* Mobile Filter Backdrop */}
+            {isMobileFiltersOpen && (
+              <div
+                className="collections-sidebar-backdrop"
+                onClick={() => setIsMobileFiltersOpen(false)}
+                aria-hidden="true"
+              />
+            )}
 
-                  return (
-                    <button
-                      key={catName}
-                      type="button"
-                      className={`deck-pill-btn ${isSelected ? "active" : ""}`}
-                      onClick={() => handleCategoryClick(catName)}
-                    >
-                      <span>{catName}</span>
-                      {count !== undefined && (
-                        <span className="deck-pill-counter">{count}</span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Lower Rail: Quick Filters, Live Search & Sort */}
-            <div className="deck-controls-rail">
-              {/* Left group: Quick In-Stock Toggle & Price Range Filter */}
-              <div className="deck-left-controls">
+            {/* Left Vertical Filter Sidebar */}
+            <aside
+              className={`collections-sidebar ${isMobileFiltersOpen ? "is-open" : ""}`}
+              aria-label="Filter collections"
+            >
+              <div className="sidebar-mobile-header">
+                <h3>Filters &amp; Categories</h3>
                 <button
                   type="button"
-                  className={`deck-quick-toggle ${onlyInStock ? "active" : ""}`}
-                  onClick={() => setOnlyInStock(!onlyInStock)}
-                  title="Show only available in-stock designs"
+                  className="sidebar-close-btn"
+                  onClick={() => setIsMobileFiltersOpen(false)}
+                  aria-label="Close filters"
                 >
-                  <span className="toggle-dot" />
-                  <span>In Stock Only</span>
+                  ✕
                 </button>
+              </div>
 
-                {/* Price Range Filter Dropdown */}
-                <div className="deck-price-dropdown-wrapper" ref={priceDropdownRef}>
-                  <button
-                    type="button"
-                    className={`deck-price-toggle-btn ${hasActivePriceFilter ? "active" : ""}`}
-                    onClick={() => setIsPriceFilterOpen(!isPriceFilterOpen)}
-                    aria-expanded={isPriceFilterOpen}
-                    title="Filter by price range"
-                  >
-                    <span className="price-toggle-icon">₹</span>
-                    <span>{hasActivePriceFilter ? activePriceLabel : "Price Range"}</span>
-                    <span className="deck-chevron">{isPriceFilterOpen ? "▴" : "▾"}</span>
-                  </button>
-
-                  {isPriceFilterOpen && (
-                    <div className="deck-price-popover">
-                      <div className="deck-price-popover-header">
-                        <span className="popover-title">Price Range</span>
-                        {hasActivePriceFilter && (
-                          <button
-                            type="button"
-                            className="popover-reset-btn"
-                            onClick={handleClearPriceFilter}
-                          >
-                            Reset
-                          </button>
-                        )}
-                      </div>
-
-                      {/* Quick Bracket Pills */}
-                      <div className="price-presets-list">
-                        {PRICE_PRESETS.map((preset) => (
-                          <button
-                            key={preset.id}
-                            type="button"
-                            className={`price-preset-pill ${
-                              priceRangePreset === preset.id ? "active" : ""
-                            }`}
-                            onClick={() => handleSelectPricePreset(preset)}
-                          >
-                            {preset.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      {/* Custom Range Inputs */}
-                      <div className="custom-price-deck">
-                        <span className="custom-price-label">Custom Range (₹)</span>
-                        <div className="custom-price-inputs-row">
-                          <div className="price-input-wrap">
-                            <span className="currency-prefix">₹</span>
-                            <input
-                              type="number"
-                              placeholder="Min"
-                              value={customMinInput}
-                              onChange={(e) => setCustomMinInput(e.target.value)}
-                              min="0"
-                              aria-label="Minimum price"
-                            />
-                          </div>
-                          <span className="price-range-dash">–</span>
-                          <div className="price-input-wrap">
-                            <span className="currency-prefix">₹</span>
-                            <input
-                              type="number"
-                              placeholder="Max"
-                              value={customMaxInput}
-                              onChange={(e) => setCustomMaxInput(e.target.value)}
-                              min="0"
-                              aria-label="Maximum price"
-                            />
-                          </div>
-                          <button
-                            type="button"
-                            className="price-apply-btn"
-                            onClick={handleApplyCustomPrice}
-                          >
-                            Apply
-                          </button>
-                        </div>
-                      </div>
-                    </div>
+              {/* Sidebar Block 1: Search */}
+              <div className="sidebar-filter-block">
+                <h4 className="sidebar-block-title">Search Catalog</h4>
+                <div className="sidebar-search-wrap">
+                  <span className="deck-search-icon" aria-hidden="true">🔍</span>
+                  <input
+                    type="search"
+                    className="sidebar-search-input"
+                    placeholder="Kurta, Gopi Dress, Saree..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    aria-label="Search within active collection"
+                  />
+                  {searchTerm && (
+                    <button
+                      type="button"
+                      className="deck-search-clear"
+                      onClick={() => setSearchTerm("")}
+                      aria-label="Clear search"
+                    >
+                      ✕
+                    </button>
                   )}
                 </div>
               </div>
 
-              {/* Center group: Live Search Bar */}
-              <div className="deck-search-wrap">
-                <span className="deck-search-icon" aria-hidden="true">
-                  🔍
-                </span>
-                <input
-                  type="search"
-                  className="deck-search-input"
-                  placeholder={`Search in ${
-                    activeSection === "all"
-                      ? "all creations"
-                      : activeSection + "'s attire"
-                  }...`}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  aria-label="Search within active collection"
-                />
-                {searchTerm && (
-                  <button
-                    type="button"
-                    className="deck-search-clear"
-                    onClick={() => setSearchTerm("")}
-                    aria-label="Clear search"
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
+              {/* Sidebar Block 2: Vertical Category List */}
+              <div className="sidebar-filter-block">
+                <h4 className="sidebar-block-title">
+                  Categories
+                  {isCategoriesLoading && (
+                    <span className="sidebar-loading-dot">·</span>
+                  )}
+                </h4>
+                <div className="sidebar-category-list">
+                  {displayedCategories.map((catName, index) => {
+                    const isSelected =
+                      index === 0
+                        ? isFirstPillActive
+                        : normalizeText(activeCategory) === normalizeText(catName);
+                    const count = categoryCounts[catName];
 
-              {/* Right group: Sort and Grid View Density */}
-              <div className="deck-right-controls">
-                <div className="deck-sort-box">
-                  <span className="deck-sort-label">Sort:</span>
-                  <select
-                    className="deck-sort-select"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                    aria-label="Sort products"
-                  >
-                    <option value="Featured">Featured</option>
-                    <option value="Newest">Newest Arrivals</option>
-                    <option value="Price: Low to High">Price: Low to High</option>
-                    <option value="Price: High to Low">Price: High to Low</option>
-                  </select>
-                </div>
-
-                <div className="deck-density-toggle" aria-label="Layout view">
-                  <button
-                    type="button"
-                    className={`density-btn ${gridColumns === 3 ? "active" : ""}`}
-                    onClick={() => setGridColumns(3)}
-                    title="Spacious 3-column view"
-                  >
-                    <span>|||</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`density-btn ${gridColumns === 4 ? "active" : ""}`}
-                    onClick={() => setGridColumns(4)}
-                    title="Compact 4-column view"
-                  >
-                    <span>||||</span>
-                  </button>
+                    return (
+                      <button
+                        key={catName}
+                        type="button"
+                        className={`sidebar-cat-btn ${isSelected ? "active" : ""}`}
+                        onClick={() => {
+                          handleCategoryClick(catName);
+                          setIsMobileFiltersOpen(false);
+                        }}
+                      >
+                        <span className="sidebar-cat-dot" aria-hidden="true" />
+                        <span className="sidebar-cat-name">{catName}</span>
+                        {count !== undefined && (
+                          <span className="sidebar-cat-count">{count}</span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* 3. Active Filters Ribbon */}
-          {hasActiveFilters && (
-            <div className="collections-active-filters">
-              <span className="active-filters-label">Active Filters:</span>
+              {/* Sidebar Block 3: Availability */}
+              <div className="sidebar-filter-block">
+                <h4 className="sidebar-block-title">Availability</h4>
+                <button
+                  type="button"
+                  className={`sidebar-stock-toggle ${onlyInStock ? "active" : ""}`}
+                  onClick={() => setOnlyInStock(!onlyInStock)}
+                >
+                  <span className="toggle-dot" />
+                  <span>In Stock Only</span>
+                </button>
+              </div>
 
-              {activeSection !== "all" && (
-                <span className="active-filter-chip">
-                  Section:{" "}
-                  <strong>
-                    {SUBSECTIONS.find((s) => s.key === activeSection)?.label}
-                  </strong>
-                  <button
-                    type="button"
-                    onClick={() => handleSectionChange("all")}
-                    aria-label="Remove section filter"
-                  >
-                    ✕
-                  </button>
-                </span>
-              )}
+              {/* Sidebar Block 4: Price Range */}
+              <div className="sidebar-filter-block">
+                <div className="sidebar-block-header">
+                  <h4 className="sidebar-block-title">Price Range (₹)</h4>
+                  {hasActivePriceFilter && (
+                    <button
+                      type="button"
+                      className="popover-reset-btn"
+                      onClick={handleClearPriceFilter}
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
 
-              {!isFirstPillActive && (
-                <span className="active-filter-chip">
-                  Category: <strong>{activeCategory}</strong>
-                  <button
-                    type="button"
-                    onClick={() => handleCategoryClick("All")}
-                    aria-label="Remove category filter"
-                  >
-                    ✕
-                  </button>
-                </span>
-              )}
+                <div className="sidebar-price-presets">
+                  {PRICE_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`sidebar-price-btn ${
+                        priceRangePreset === preset.id ? "active" : ""
+                      }`}
+                      onClick={() => handleSelectPricePreset(preset)}
+                    >
+                      <span className="sidebar-cat-dot" aria-hidden="true" />
+                      <span>{preset.label}</span>
+                    </button>
+                  ))}
+                </div>
 
-              {onlyInStock && (
-                <span className="active-filter-chip">
-                  Filter: <strong>In Stock Only</strong>
-                  <button
-                    type="button"
-                    onClick={() => setOnlyInStock(false)}
-                    aria-label="Remove in-stock filter"
-                  >
-                    ✕
-                  </button>
-                </span>
-              )}
-
-              {hasActivePriceFilter && (
-                <span className="active-filter-chip">
-                  Price: <strong>{activePriceLabel}</strong>
-                  <button
-                    type="button"
-                    onClick={handleClearPriceFilter}
-                    aria-label="Remove price filter"
-                  >
-                    ✕
-                  </button>
-                </span>
-              )}
-
-              {searchTerm.trim() && (
-                <span className="active-filter-chip">
-                  Search: <strong>"{searchTerm}"</strong>
-                  <button
-                    type="button"
-                    onClick={() => setSearchTerm("")}
-                    aria-label="Remove search filter"
-                  >
-                    ✕
-                  </button>
-                </span>
-              )}
-
-              <button
-                type="button"
-                className="clear-all-filters-btn"
-                onClick={clearAllFilters}
-              >
-                Reset All Filters
-              </button>
-            </div>
-          )}
-
-          {/* Results Count Header */}
-          <div className="collections-results-heading">
-            <span>
-              {loading
-                ? "Curating sacred collection..."
-                : `Showing ${paginatedProducts.length} of ${
-                    filteredProducts.length
-                  } ${
-                    filteredProducts.length === 1 ? "sacred piece" : "sacred pieces"
-                  }${
-                    activeSection !== "all"
-                      ? ` in ${SUBSECTIONS.find((s) => s.key === activeSection)?.label}`
-                      : ""
-                  }`}
-            </span>
-          </div>
-
-          {/* Skeleton Shimmer Loading State */}
-          {loading && (
-            <div className={`product-grid columns-${gridColumns}`}>
-              {Array.from({ length: 6 }).map((_, index) => (
-                <div key={index} className="collection-skeleton-card">
-                  <div className="skeleton-image shimmer" />
-                  <div className="skeleton-info">
-                    <div className="skeleton-line skeleton-category shimmer" />
-                    <div className="skeleton-line skeleton-title shimmer" />
-                    <div className="skeleton-line skeleton-price shimmer" />
+                <form className="sidebar-custom-price" onSubmit={handleApplyCustomPrice}>
+                  <div className="custom-price-inputs-row">
+                    <div className="price-input-wrap">
+                      <span className="currency-prefix">₹</span>
+                      <input
+                        type="number"
+                        placeholder="Min"
+                        value={customMinInput}
+                        onChange={(e) => setCustomMinInput(e.target.value)}
+                        min="0"
+                        aria-label="Minimum price"
+                      />
+                    </div>
+                    <span className="price-range-dash">–</span>
+                    <div className="price-input-wrap">
+                      <span className="currency-prefix">₹</span>
+                      <input
+                        type="number"
+                        placeholder="Max"
+                        value={customMaxInput}
+                        onChange={(e) => setCustomMaxInput(e.target.value)}
+                        min="0"
+                        aria-label="Maximum price"
+                      />
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {error && !loading && (
-            <div className="collections-message collections-error">
-              <p>{error}</p>
-            </div>
-          )}
-
-          {/* Empty State */}
-          {!loading && !error && filteredProducts.length === 0 && (
-            <div className="collections-empty-state">
-              <div className="collections-empty-icon">
-                <IconLotus size={38} />
+                  <button type="submit" className="sidebar-apply-price-btn">
+                    Apply Price Range
+                  </button>
+                </form>
               </div>
-              <h3>
-                {!isFirstPillActive
-                  ? `No pieces found in "${activeCategory}"`
-                  : activeSection !== "all"
-                  ? `No pieces currently found in ${SUBSECTIONS.find((s) => s.key === activeSection)?.label}`
-                  : onlyInStock
-                  ? "All pieces in this selection are currently consecrated or reserved"
-                  : searchTerm
-                  ? `No sacred pieces matching "${searchTerm}"`
-                  : "No products currently available"}
-              </h3>
-              <p>
-                {!isFirstPillActive
-                  ? `We are handcrafting sacred attire for ${activeCategory}. In the meantime, discover all available creations.`
-                  : activeSection !== "all"
-                  ? `New designs for this section are being prepared by Vrindavan artisans.`
-                  : "Try checking your spelling or clearing active filters to browse all Vrindavan attire."}
-              </p>
+
               {hasActiveFilters && (
                 <button
                   type="button"
-                  className="collections-browse-all-btn"
+                  className="sidebar-reset-all-btn"
                   onClick={clearAllFilters}
                 >
-                  Browse All Sacred Pieces ({products.length})
+                  Reset All Filters
                 </button>
               )}
-            </div>
-          )}
+            </aside>
 
-          {/* Products Grid & Load More */}
-          {!loading && !error && filteredProducts.length > 0 && (
-            <>
-              <div className={`collections-grid-wrapper columns-${gridColumns}`}>
-                <ProductGrid
-                  products={paginatedProducts}
-                  onProductClick={(product) =>
-                    navigate(`/product/${product.id}`)
-                  }
-                />
+            {/* Right Main Column: Toolbar + Active Chips + Product Grid */}
+            <div className="collections-main-col">
+              {/* Top Sort & Mobile Filter Bar */}
+              <div className="collections-toolbar">
+                <div className="toolbar-left">
+                  <button
+                    type="button"
+                    className="mobile-filter-trigger-btn"
+                    onClick={() => setIsMobileFiltersOpen(true)}
+                  >
+                    <span>☰ Filters</span>
+                    {hasActiveFilters && <span className="filter-active-badge" />}
+                  </button>
+
+                  <span className="collections-results-count">
+                    {loading
+                      ? "Curating sacred collection..."
+                      : `Showing ${paginatedProducts.length} of ${
+                          filteredProducts.length
+                        } ${
+                          filteredProducts.length === 1 ? "sacred piece" : "sacred pieces"
+                        }`}
+                  </span>
+                </div>
+
+                <div className="toolbar-right">
+                  <div className="deck-sort-box">
+                    <span className="deck-sort-label">Sort:</span>
+                    <select
+                      className="deck-sort-select"
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                      aria-label="Sort products"
+                    >
+                      <option value="Featured">Featured</option>
+                      <option value="Newest">Newest Arrivals</option>
+                      <option value="Price: Low to High">Price: Low to High</option>
+                      <option value="Price: High to Low">Price: High to Low</option>
+                    </select>
+                  </div>
+
+                  <div className="deck-density-toggle" aria-label="Layout view">
+                    <button
+                      type="button"
+                      className={`density-btn ${gridColumns === 3 ? "active" : ""}`}
+                      onClick={() => setGridColumns(3)}
+                      title="Spacious 3-column view"
+                    >
+                      <span>|||</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`density-btn ${gridColumns === 4 ? "active" : ""}`}
+                      onClick={() => setGridColumns(4)}
+                      title="Compact 4-column view"
+                    >
+                      <span>||||</span>
+                    </button>
+                  </div>
+                </div>
               </div>
 
-              {filteredProducts.length > visibleCount && (
-                <div className="collections-load-more-container">
-                  <div className="collections-progress-wrap">
-                    <div className="collections-progress-bar">
-                      <div
-                        className="collections-progress-fill"
-                        style={{
-                          width: `${Math.min(
-                            100,
-                            (paginatedProducts.length / filteredProducts.length) * 100
-                          )}%`,
-                        }}
-                      />
-                    </div>
-                    <span className="collections-progress-text">
-                      Showing {paginatedProducts.length} of{" "}
-                      {filteredProducts.length} pieces
+              {/* Active Filters Ribbon */}
+              {hasActiveFilters && (
+                <div className="collections-active-filters">
+                  <span className="active-filters-label">Active:</span>
+
+                  {activeSection !== "all" && (
+                    <span className="active-filter-chip">
+                      Section:{" "}
+                      <strong>
+                        {SUBSECTIONS.find((s) => s.key === activeSection)?.label}
+                      </strong>
+                      <button
+                        type="button"
+                        onClick={() => handleSectionChange("all")}
+                        aria-label="Remove section filter"
+                      >
+                        ✕
+                      </button>
                     </span>
-                  </div>
+                  )}
+
+                  {!isFirstPillActive && (
+                    <span className="active-filter-chip">
+                      Category: <strong>{activeCategory}</strong>
+                      <button
+                        type="button"
+                        onClick={() => handleCategoryClick("All")}
+                        aria-label="Remove category filter"
+                      >
+                        ✕
+                      </button>
+                    </span>
+                  )}
+
+                  {onlyInStock && (
+                    <span className="active-filter-chip">
+                      <strong>In Stock Only</strong>
+                      <button
+                        type="button"
+                        onClick={() => setOnlyInStock(false)}
+                        aria-label="Remove in-stock filter"
+                      >
+                        ✕
+                      </button>
+                    </span>
+                  )}
+
+                  {hasActivePriceFilter && (
+                    <span className="active-filter-chip">
+                      Price: <strong>{activePriceLabel}</strong>
+                      <button
+                        type="button"
+                        onClick={handleClearPriceFilter}
+                        aria-label="Remove price filter"
+                      >
+                        ✕
+                      </button>
+                    </span>
+                  )}
+
+                  {searchTerm.trim() && (
+                    <span className="active-filter-chip">
+                      Search: <strong>"{searchTerm}"</strong>
+                      <button
+                        type="button"
+                        onClick={() => setSearchTerm("")}
+                        aria-label="Remove search filter"
+                      >
+                        ✕
+                      </button>
+                    </span>
+                  )}
 
                   <button
                     type="button"
-                    className="collections-load-more-btn"
-                    onClick={() =>
-                      setVisibleCount((prev) => prev + PAGE_SIZE)
-                    }
+                    className="clear-all-filters-btn"
+                    onClick={clearAllFilters}
                   >
-                    Load More Sacred Pieces ↓
+                    Reset All
                   </button>
                 </div>
               )}
-            </>
-          )}
+
+              {/* Skeleton Shimmer Loading State */}
+              {loading && (
+                <div className={`product-grid columns-${gridColumns}`}>
+                  {Array.from({ length: 6 }).map((_, index) => (
+                    <div key={index} className="collection-skeleton-card">
+                      <div className="skeleton-image shimmer" />
+                      <div className="skeleton-info">
+                        <div className="skeleton-line skeleton-category shimmer" />
+                        <div className="skeleton-line skeleton-title shimmer" />
+                        <div className="skeleton-line skeleton-price shimmer" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {error && !loading && (
+                <div className="collections-message collections-error">
+                  <p>{error}</p>
+                </div>
+              )}
+
+              {/* Empty State */}
+              {!loading && !error && filteredProducts.length === 0 && (
+                <div className="collections-empty-state">
+                  <div className="collections-empty-icon">
+                    <IconLotus size={38} />
+                  </div>
+                  <h3>
+                    {!isFirstPillActive
+                      ? `No pieces found in "${activeCategory}"`
+                      : activeSection !== "all"
+                      ? `No pieces currently found in ${SUBSECTIONS.find((s) => s.key === activeSection)?.label}`
+                      : onlyInStock
+                      ? "All pieces in this selection are currently consecrated or reserved"
+                      : searchTerm
+                      ? `No sacred pieces matching "${searchTerm}"`
+                      : "No products currently available"}
+                  </h3>
+                  <p>
+                    {!isFirstPillActive
+                      ? `We are handcrafting sacred attire for ${activeCategory}. In the meantime, discover all available creations.`
+                      : activeSection !== "all"
+                      ? `New designs for this section are being prepared by Vrindavan artisans.`
+                      : "Try checking your spelling or clearing active filters to browse all Vrindavan attire."}
+                  </p>
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      className="collections-browse-all-btn"
+                      onClick={clearAllFilters}
+                    >
+                      Browse All Sacred Pieces ({products.length})
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Products Grid & Load More */}
+              {!loading && !error && filteredProducts.length > 0 && (
+                <>
+                  <div className={`collections-grid-wrapper columns-${gridColumns}`}>
+                    <ProductGrid
+                      products={paginatedProducts}
+                      onProductClick={(product) =>
+                        navigate(`/product/${product.id}`)
+                      }
+                    />
+                  </div>
+
+                  {filteredProducts.length > visibleCount && (
+                    <div className="collections-load-more-container">
+                      <div className="collections-progress-wrap">
+                        <div className="collections-progress-bar">
+                          <div
+                            className="collections-progress-fill"
+                            style={{
+                              width: `${Math.min(
+                                100,
+                                (paginatedProducts.length / filteredProducts.length) * 100
+                              )}%`,
+                            }}
+                          />
+                        </div>
+                        <span className="collections-progress-text">
+                          Showing {paginatedProducts.length} of{" "}
+                          {filteredProducts.length} pieces
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="collections-load-more-btn"
+                        onClick={() =>
+                          setVisibleCount((prev) => prev + PAGE_SIZE)
+                        }
+                      >
+                        Load More Sacred Pieces ↓
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
         </section>
       </main>
 

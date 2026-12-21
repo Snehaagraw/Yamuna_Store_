@@ -155,15 +155,6 @@ function CollectionsSection() {
 
   return (
     <section className="collections-section">
-      {/* Shared SVG Cusped Vrindavan Jharokha Clip Definition */}
-      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
-        <defs>
-          <clipPath id="ys-jharokha-clip" clipPathUnits="objectBoundingBox">
-            <path d="M 0,0.97 Q 0,1 0.04,1 L 0.96,1 Q 1,1 1,0.97 L 1,0.28 C 1,0.19 0.91,0.13 0.78,0.13 C 0.69,0.13 0.59,0.08 0.50,0.01 C 0.41,0.08 0.31,0.13 0.22,0.13 C 0.09,0.13 0,0.19 0,0.28 Z" />
-          </clipPath>
-        </defs>
-      </svg>
-
       {/* Mobile Story Strip (Gen-Z Instant Tap Navigation) */}
       <div className="mobile-story-strip" aria-label="Quick category browse">
         {QUICK_STORIES.map((story) => (
@@ -202,45 +193,26 @@ function CollectionsSection() {
           return (
             <Link
               to={`/collections?category=${encodeURIComponent(collection.category)}`}
-              className="collection-card jharokha-card"
+              className="collection-card haveli-portal-card"
               key={collection.category}
             >
-              <div className="jharokha-image-mask">
-                <img
-                  src={collection.image}
-                  alt={collection.title}
-                  className="collection-card-image"
-                  loading="lazy"
-                />
-                <div className="jharokha-gradient-scrim" aria-hidden="true" />
-              </div>
+              <div className="haveli-portal-inner">
+                <div className="haveli-portal-arch">
+                  <img
+                    src={collection.image}
+                    alt={collection.title}
+                    className="collection-card-image"
+                    loading="lazy"
+                  />
+                  <div className="haveli-portal-scrim" aria-hidden="true" />
+                </div>
 
-              {/* Inner Champagne-Gold Temple Jharokha Frame Overlay */}
-              <svg
-                viewBox="0 0 100 130"
-                preserveAspectRatio="none"
-                className="jharokha-gold-outline"
-                aria-hidden="true"
-              >
-                <path
-                  d="M 2.5,124 Q 2.5,127.5 6,127.5 L 94,127.5 Q 97.5,127.5 97.5,124 L 97.5,38 C 97.5,27 88,19 76,19 C 68,19 58.5,12.5 50,3.5 C 41.5,12.5 32,19 24,19 C 12,19 2.5,27 2.5,38 Z"
-                  fill="none"
-                  stroke="#E7C888"
-                  strokeWidth="1.2"
-                  strokeOpacity="0.88"
-                />
-                <path
-                  d="M 50,7 L 52.5,10 L 50,13 L 47.5,10 Z"
-                  fill="#E7C888"
-                  fillOpacity="0.9"
-                />
-              </svg>
-
-              <div className="collection-card-content">
-                <span className="collection-card-hindi">{hindiSubtitle}</span>
-                <span className="collection-card-number">0{index + 1}</span>
-                <h3 className="collection-card-title">{collection.title}</h3>
-                <span className="collection-card-arrow">Explore →</span>
+                <div className="collection-card-content">
+                  <span className="collection-card-hindi">{hindiSubtitle}</span>
+                  <span className="collection-card-number">0{index + 1}</span>
+                  <h3 className="collection-card-title">{collection.title}</h3>
+                  <span className="collection-card-arrow">Explore →</span>
+                </div>
               </div>
             </Link>
           );
