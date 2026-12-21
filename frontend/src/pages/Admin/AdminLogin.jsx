@@ -2,6 +2,7 @@ import "./Admin.css";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../api/client";
+import { BrandLogo } from "../../components/common/BrandLogo";
 
 function AdminLogin() {
   const navigate = useNavigate();
@@ -90,12 +91,7 @@ function AdminLogin() {
     <main className="admin-login-page">
       <div className="admin-login-card">
         <Link to="/" className="admin-login-brand" title="Return to Yamuna Store">
-          <div className="admin-login-mark">य</div>
-
-          <div>
-            <h1>Yamuna Store</h1>
-            <p>ADMINISTRATION</p>
-          </div>
+          <BrandLogo variant="horizontal" theme="light" />
         </Link>
 
         <div className="admin-login-heading">

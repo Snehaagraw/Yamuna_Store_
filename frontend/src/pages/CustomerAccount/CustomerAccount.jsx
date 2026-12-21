@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { COUNTRIES, getCountryByName, splitPhoneAndDialCode } from "../../constants/countries";
 import Navbar from "../../components/navbar/Navbar";
 import Footer from "../../components/footer/Footer";
+import { BrandEmblem } from "../../components/common/BrandLogo";
 
 import "./CustomerAccount.css";
 
@@ -168,7 +169,9 @@ function CustomerAccount() {
           {/* Profile Header Card */}
           <div className="account-profile-header">
             <div className="account-profile-info">
-              <div className="account-avatar">य</div>
+              <div className="account-avatar">
+                <BrandEmblem size={38} theme="light" />
+              </div>
               <div className="account-details">
                 <span className="account-eyebrow">RADHE RADHE · DEVOTEE PROFILE</span>
                 <h1>{customerUser?.first_name || customerUser?.username || "Devotee"}</h1>
@@ -413,7 +416,9 @@ function CustomerAccount() {
 
             {!loading && !error && orders.length === 0 && (
               <div className="account-orders-empty">
-                <div className="empty-symbol">य</div>
+                <div className="empty-symbol">
+                  <BrandEmblem size={38} theme="light" />
+                </div>
                 <h3>No orders placed yet</h3>
                 <p>
                   Your devotional orders will appear here with live tracking once you complete checkout.
@@ -613,7 +618,9 @@ function CustomerAccount() {
                                 {item.image_url ? (
                                   <img src={item.image_url} alt={item.product_name} />
                                 ) : (
-                                  <div className="thumb-placeholder">य</div>
+                                  <div className="thumb-placeholder">
+                                    <BrandEmblem size={24} theme="light" />
+                                  </div>
                                 )}
                               </Link>
                               <div className="item-details">

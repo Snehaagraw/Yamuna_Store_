@@ -12,28 +12,24 @@ const INITIAL_FLAGSHIP_COLLECTIONS = [
   {
     id: "gopi-dress",
     title: "Gopi Dress",
-    hindi: "गोपी वस्त्र",
     category: "Gopi Dress",
     image: collectionCover1,
   },
   {
     id: "sarees",
     title: "Sarees",
-    hindi: "साड़ी संग्रह",
     category: "Sarees",
     image: collectionCover2,
   },
   {
     id: "kurties",
     title: "Kurties",
-    hindi: "कुर्ती संग्रह",
     category: "Kurties",
     image: collectionCover3,
   },
   {
     id: "dhoti-kurta",
     title: "Dhoti Kurta",
-    hindi: "धोती कुर्ता",
     category: "Dhoti Kurta",
     image: collectionCover5,
   },
@@ -47,18 +43,6 @@ const QUICK_STORIES = [
   { label: "Accessories", to: "/collections?section=accessories", image: collectionCover4 },
   { label: "All Pieces", to: "/collections", image: collectionCover1 },
 ];
-
-const HINDI_LABELS = {
-  "gopi dress": "गोपी वस्त्र",
-  sarees: "साड़ी संग्रह",
-  kurties: "कुर्ती संग्रह",
-  kurta: "कुर्ता",
-  "dhoti kurta": "धोती कुर्ता",
-  "dhoti-kurta set": "धोती कुर्ता",
-  dupattas: "दुपट्टा व चादर",
-  accessories: "भक्ति सामग्री",
-  anarkali: "अनारकली",
-};
 
 const FALLBACK_COVERS = {
   "gopi dress": collectionCover1,
@@ -121,7 +105,6 @@ function CollectionsSection() {
             return {
               id: cat.id,
               title: cat.name,
-              hindi: HINDI_LABELS[key] || "वृन्दावन संग्रह",
               category: cat.name,
               image: cat.image || fallback,
             };
@@ -184,13 +167,7 @@ function CollectionsSection() {
       </div>
 
       <div className="collection-grid">
-        {displayCollections.map((collection, index) => {
-          const hindiSubtitle =
-            collection.hindi ||
-            HINDI_LABELS[(collection.title || "").toLowerCase().trim()] ||
-            "वृन्दावन संग्रह";
-
-          return (
+        {displayCollections.map((collection, index) => (
             <Link
               to={`/collections?category=${encodeURIComponent(collection.category)}`}
               className="collection-card haveli-portal-card"
@@ -208,15 +185,13 @@ function CollectionsSection() {
                 </div>
 
                 <div className="collection-card-content">
-                  <span className="collection-card-hindi">{hindiSubtitle}</span>
                   <span className="collection-card-number">0{index + 1}</span>
                   <h3 className="collection-card-title">{collection.title}</h3>
                   <span className="collection-card-arrow">Explore →</span>
                 </div>
               </div>
             </Link>
-          );
-        })}
+        ))}
       </div>
     </section>
   );

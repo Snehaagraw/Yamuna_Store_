@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import Navbar from "../../components/navbar/Navbar";
 import Footer from "../../components/footer/Footer";
+import { BrandEmblem } from "../../components/common/BrandLogo";
 
 import CartItem from "../../components/cart/CartItem";
 import CartSummary from "../../components/cart/CartSummary";
@@ -72,7 +73,9 @@ function Cart() {
 
           {cartItems.length === 0 ? (
             <div className="cart-empty">
-              <div className="cart-empty-symbol">य</div>
+              <div className="cart-empty-symbol">
+                <BrandEmblem size={44} theme="light" />
+              </div>
 
               <h2>Your cart is empty</h2>
 

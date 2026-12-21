@@ -6,6 +6,7 @@ import AdminAddProduct from "./AdminAddProduct";
 import AdminCategories from "./AdminCategories";
 import AdminOrders from "./AdminOrders";
 import AdminCustomers from "./AdminCustomers";
+import { BrandLogo } from "../../components/common/BrandLogo";
 
 import "./AdminDashboard.css";
 
@@ -134,15 +135,7 @@ function AdminDashboard() {
           onClick={() => navigate("/")}
           title="Yamuna Store Home"
         >
-          <div className="admin-dashboard-mark">
-            य
-          </div>
-
-          <div>
-            <h1>Yamuna Store</h1>
-
-            <span>ADMINISTRATION</span>
-          </div>
+          <BrandLogo variant="horizontal" theme="dark" compact />
         </button>
 
         <button

@@ -4,6 +4,7 @@ import api from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import Navbar from "../../components/navbar/Navbar";
 import Footer from "../../components/footer/Footer";
+import { BrandLogo } from "../../components/common/BrandLogo";
 
 import "./CustomerAuth.css";
 
@@ -118,11 +119,7 @@ function CustomerAuth() {
         <div className="customer-auth-container">
           <div className="customer-auth-card">
             <div className="customer-auth-brand">
-              <span className="customer-auth-mark">य</span>
-              <div className="customer-auth-brand-text">
-                <h2>Yamuna Store</h2>
-                <small>VRINDAVAN DEVOTIONAL WEAR</small>
-              </div>
+              <BrandLogo variant="horizontal" theme="light" />
             </div>
 
             <div className="customer-auth-header">

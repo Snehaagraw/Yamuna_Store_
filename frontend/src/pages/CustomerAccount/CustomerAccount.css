@@ -34,18 +34,16 @@
 }
 
 .account-avatar {
-  width: 58px;
-  height: 58px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
-  background: var(--gold);
-  color: var(--maroon-dark);
-  font-family: inherit;
-  font-size: 34px;
-  font-weight: 800;
+  background: var(--cream, #faf5eb);
+  border: 2px solid var(--gold, #c99846);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 16px rgba(228, 182, 94, 0.35);
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(94, 19, 34, 0.14);
 }
 
 .account-eyebrow {
@@ -145,17 +143,15 @@
 }
 
 .empty-symbol {
-  width: 50px;
-  height: 50px;
+  width: 68px;
+  height: 68px;
   margin: 0 auto 16px;
   border-radius: 50%;
-  border: 1px solid var(--gold-dark);
+  background: var(--cream, #faf5eb);
+  border: 1.5px solid var(--gold, #c99846);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: inherit;
-  font-size: 26px;
-  color: var(--gold-dark);
 }
 
 .account-orders-empty h3 {

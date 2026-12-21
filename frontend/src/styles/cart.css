@@ -330,16 +330,16 @@
 }
 
 .cart-empty-symbol {
-  width: 54px;
-  height: 54px;
+  width: 72px;
+  height: 72px;
   margin: 0 auto 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--maroon);
+  background: var(--cream, #faf5eb);
+  border: 1.5px solid var(--gold, #c99846);
   border-radius: 50%;
-  color: var(--maroon);
-  font-size: 24px;
+  box-shadow: 0 8px 20px rgba(94, 19, 34, 0.1);
 }
 
 .cart-empty h2 {

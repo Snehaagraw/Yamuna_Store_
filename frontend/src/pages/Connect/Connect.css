@@ -63,25 +63,10 @@
   margin-bottom: 16px;
 }
 
-.connect-brand-avatar {
-  width: 68px;
-  height: 68px;
-  margin: 0 auto 12px;
-  background: linear-gradient(135deg, #d4a34b 0%, #b8862d 100%);
-  border-radius: 50%;
+.connect-brand-lockup {
   display: flex;
-  align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 18px rgba(212, 163, 75, 0.35);
-  border: 3px solid #ffffff;
-}
-
-.connect-avatar-letter {
-  font-size: 38px;
-  font-weight: 800;
-  color: #52162b;
-  line-height: 1;
-  transform: translateY(-1px);
+  margin: 4px auto 12px;
 }
 
 .connect-brand-title {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { BrandLogo } from "../../components/common/BrandLogo";
 import "./Connect.css";
 
 const STORE_DETAILS = {
@@ -86,12 +87,9 @@ export default function Connect() {
         <header className="connect-header-card">
           <div className="connect-blessing-pill">{STORE_DETAILS.blessing}</div>
 
-          <div className="connect-brand-avatar">
-            <span className="connect-avatar-letter">य</span>
+          <div className="connect-brand-lockup">
+            <BrandLogo variant="stacked" theme="light" />
           </div>
-
-          <h1 className="connect-brand-title">Yamuna Store</h1>
-          <p className="connect-brand-location">VRINDAVAN DHAM</p>
           <p className="connect-brand-tagline">{STORE_DETAILS.tagline}</p>
 
           <div className="connect-trust-tags">

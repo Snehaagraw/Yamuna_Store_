@@ -4,6 +4,7 @@ import api from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import Navbar from "../../components/navbar/Navbar";
 import Footer from "../../components/footer/Footer";
+import { BrandEmblem } from "../../components/common/BrandLogo";
 
 import "./OrderSuccess.css";
 
@@ -53,7 +54,9 @@ function OrderSuccess() {
       <main className="order-success-page">
         <div className="order-success-container">
           <div className="order-success-badge">
-            <span className="order-success-mark">य</span>
+            <span className="order-success-mark">
+              <BrandEmblem size={42} theme="dark" />
+            </span>
           </div>
 
           <span className="order-success-eyebrow">RADHE RADHE · ORDER PLACED</span>

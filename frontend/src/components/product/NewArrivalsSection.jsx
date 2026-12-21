@@ -73,7 +73,6 @@ function NewArrivalsSection() {
 
       <div className="new-arrivals-inner">
         <div className="new-arrivals-header">
-          <span className="new-arrivals-eyebrow">॥ नूतन संग्रह ॥</span>
           <h2>New Arrivals from Vrindavan</h2>
           <DiamondDivider dark />
           <p className="new-arrivals-sub">

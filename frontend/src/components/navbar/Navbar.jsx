@@ -4,13 +4,6 @@ import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../api/client";
 import { BrandLogo } from "../common/BrandLogo";
-import {
-  IconLotus,
-  IconWomensAttire,
-  IconMensAttire,
-  IconKidsAttire,
-  IconAccessories,
-} from "../common/SacredIcons";
 
 const ANNOUNCEMENTS = [
   "॥ राधे राधे ॥ · ROOTED IN SRI VRINDAVAN DHAM",
@@ -305,7 +298,6 @@ function Navbar() {
               <div className="mega-dropdown-inner">
                 <div className="mega-column">
                   <div className="mega-column-header">
-                    <span className="mega-icon"><IconWomensAttire size={18} /></span>
                     <Link
                       to="/collections?section=women"
                       className="mega-title-link"
@@ -340,7 +332,6 @@ function Navbar() {
 
                 <div className="mega-column">
                   <div className="mega-column-header">
-                    <span className="mega-icon"><IconMensAttire size={18} /></span>
                     <Link
                       to="/collections?section=men"
                       className="mega-title-link"
@@ -375,7 +366,6 @@ function Navbar() {
 
                 <div className="mega-column">
                   <div className="mega-column-header">
-                    <span className="mega-icon"><IconKidsAttire size={18} /></span>
                     <Link
                       to="/collections?section=kids"
                       className="mega-title-link"
@@ -410,7 +400,6 @@ function Navbar() {
 
                 <div className="mega-column">
                   <div className="mega-column-header">
-                    <span className="mega-icon"><IconAccessories size={18} /></span>
                     <Link
                       to="/collections?section=accessories"
                       className="mega-title-link"
@@ -450,7 +439,6 @@ function Navbar() {
                   className="mega-all-collections-btn"
                   onClick={() => setIsDropdownHovered(false)}
                 >
-                  <IconLotus size={16} />
                   <span>View Complete Vrindavan Catalog (All Collections) →</span>
                 </Link>
               </div>
@@ -520,33 +508,25 @@ function Navbar() {
                 to="/collections?section=women"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                <span>
-                  <IconWomensAttire size={16} /> Women&apos;s Attire
-                </span>
+                <span>Women&apos;s Attire</span>
               </Link>
               <Link
                 to="/collections?section=men"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                <span>
-                  <IconMensAttire size={16} /> Men&apos;s Attire
-                </span>
+                <span>Men&apos;s Attire</span>
               </Link>
               <Link
                 to="/collections?section=kids"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                <span>
-                  <IconKidsAttire size={16} /> Kids&apos; Attire
-                </span>
+                <span>Kids&apos; Attire</span>
               </Link>
               <Link
                 to="/collections?section=accessories"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                <span>
-                  <IconAccessories size={16} /> Accessories
-                </span>
+                <span>Accessories</span>
               </Link>
             </div>
           </div>

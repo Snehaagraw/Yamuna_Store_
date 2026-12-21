@@ -9,13 +9,7 @@ import collectionCover1 from "../../assets/images/collectionCover1.webp";
 import collectionCover2 from "../../assets/images/collectionCover2.webp";
 import collectionCover5 from "../../assets/images/collectionCover5.webp";
 import palaceArchArt from "../../assets/images/vrindavanPalaceArch.webp";
-import {
-  IconLotus,
-  IconWomensAttire,
-  IconMensAttire,
-  IconKidsAttire,
-  IconAccessories,
-} from "../../components/common/SacredIcons";
+import { BrandEmblem } from "../../components/common/BrandLogo";
 
 import "./Collections.css";
 
@@ -26,11 +20,11 @@ const LOOKBOOK_HIGHLIGHTS = [
 ];
 
 const SUBSECTIONS = [
-  { key: "all", label: "All Creations", icon: <IconLotus size={22} />, tag: "Complete Catalog" },
-  { key: "women", label: "Women's Attire", icon: <IconWomensAttire size={22} />, tag: "Gopi Dresses, Sarees, Kurtis" },
-  { key: "men", label: "Men's Attire", icon: <IconMensAttire size={22} />, tag: "Dhoti Kurtas & Vedic Sets" },
-  { key: "kids", label: "Kids' Attire", icon: <IconKidsAttire size={22} />, tag: "Little Devotees" },
-  { key: "accessories", label: "Accessories", icon: <IconAccessories size={22} />, tag: "Patkas, Bags, Mala Jholis" },
+  { key: "all", label: "All Creations", tag: "Complete Catalog" },
+  { key: "women", label: "Women's Attire", tag: "Gopi Dresses, Sarees, Kurtis" },
+  { key: "men", label: "Men's Attire", tag: "Dhoti Kurtas & Vedic Sets" },
+  { key: "kids", label: "Kids' Attire", tag: "Little Devotees" },
+  { key: "accessories", label: "Accessories", tag: "Patkas, Bags, Mala Jholis" },
 ];
 
 const HERO_CONTENT = {
@@ -677,7 +671,6 @@ function Collections() {
                     onClick={() => handleSectionChange(sec.key)}
                     aria-label={`View ${sec.label}`}
                   >
-                    <span className="subsection-tab-icon">{sec.icon}</span>
                     <div className="subsection-tab-info">
                       <span className="subsection-tab-title">{sec.label}</span>
                       <small className="subsection-tab-tag">{sec.tag}</small>
@@ -1045,7 +1038,7 @@ function Collections() {
               {!loading && !error && filteredProducts.length === 0 && (
                 <div className="collections-empty-state">
                   <div className="collections-empty-icon">
-                    <IconLotus size={38} />
+                    <BrandEmblem size={44} theme="light" />
                   </div>
                   <h3>
                     {!isFirstPillActive

@@ -22,18 +22,15 @@
 }
 
 .order-success-mark {
-  width: 72px;
-  height: 72px;
+  width: 74px;
+  height: 74px;
   border-radius: 50%;
   background: var(--maroon);
-  color: #ffffff;
+  border: 2px solid var(--gold, #c99846);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: inherit;
-  font-size: 36px;
-  font-weight: 800;
-  box-shadow: 0 10px 25px rgba(114, 38, 63, 0.25);
+  box-shadow: 0 10px 25px rgba(94, 19, 34, 0.25);
 }
 
 .order-success-eyebrow {
