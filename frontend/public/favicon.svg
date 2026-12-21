@@ -1,6 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <circle cx="32" cy="32" r="31" fill="#72263f" />
-  <circle cx="32" cy="32" r="27" fill="none" stroke="#e4b65e" stroke-width="1.5" opacity="0.6" />
-  <circle cx="32" cy="32" r="22" fill="#e4b65e" />
-  <text x="32" y="41" font-family="'Cormorant Garamond', 'Noto Serif Devanagari', 'Mangal', 'Georgia', serif" font-size="28" font-weight="800" fill="#5d1e34" text-anchor="middle">य</text>
+  <circle cx="32" cy="32" r="30.5" fill="#FAF5EB" stroke="#5E1322" stroke-width="2.2" />
+  <circle cx="32" cy="32" r="27.2" fill="none" stroke="#C99846" stroke-width="1" opacity="0.85" />
+  <g transform="translate(2, -1) scale(0.5)">
+    <!-- Yamuna Waves -->
+    <path d="M18 82c12-6 23-11 35-6s20 10 34 6c7-2 13-5 19-7" fill="none" stroke="#5E1322" stroke-width="3.6" stroke-linecap="round" />
+    <path d="M28 92c11-5 20-8 31-4s18 9 30 5c6-2 11-4 16-6" fill="none" stroke="#5E1322" stroke-width="3" stroke-linecap="round" />
+    <!-- Bansuri Flute -->
+    <g transform="rotate(-28 52 58)">
+      <rect x="10" y="52.5" width="74" height="7.5" rx="3.5" fill="#FAF5EB" stroke="#5E1322" stroke-width="3.2" />
+      <circle cx="31" cy="56.25" r="2" fill="#5E1322" />
+      <circle cx="42" cy="56.25" r="2" fill="#5E1322" />
+      <circle cx="53" cy="56.25" r="2" fill="#5E1322" />
+      <circle cx="64" cy="56.25" r="2" fill="#5E1322" />
+    </g>
+    <!-- Peacock Feather (Morpankh) -->
+    <path d="M74 44C77 32 84 19 94 7" fill="none" stroke="#5E1322" stroke-width="2.8" stroke-linecap="round" />
+    <path d="M75 40c-9-4-15-9-16-16M78 33c-9-3-14-8-14-14M82 26c-7-3-9-7-9-12" fill="none" stroke="#5E1322" stroke-width="2.1" stroke-linecap="round" />
+    <path d="M76 40c9-2 15-6 18-13M80 32c8-2 13-6 15-12" fill="none" stroke="#5E1322" stroke-width="2.1" stroke-linecap="round" />
+    <path d="M84 28c-5-5-4-15 4-20 4-2 8-2 9 2 2 6-3 15-9 18-2 1-3 1-4 0z" fill="none" stroke="#C99846" stroke-width="2.6" stroke-linecap="round" />
+    <path d="M86 23c-2-2.5-1.5-7 2.2-9 2-1 4.2-.8 4.6 1.2.6 3-1.8 7-4.8 8.2-1 .4-1.5.2-2-.4z" fill="#5E1322" />
+  </g>
 </svg>

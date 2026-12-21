@@ -457,10 +457,6 @@ function Navbar() {
             </div>
           </div>
 
-          <Link to="/collections?section=women">Women</Link>
-          <Link to="/collections?section=men">Men</Link>
-          <Link to="/collections?section=kids">Kids</Link>
-          <Link to="/collections?section=accessories">Accessories</Link>
           <Link to="/about">Visit Us</Link>
           <Link to="/help">Help</Link>
         </nav>
