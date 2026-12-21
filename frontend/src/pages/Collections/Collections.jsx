@@ -5,19 +5,10 @@ import api from "../../api/client";
 import Navbar from "../../components/navbar/Navbar";
 import Footer from "../../components/footer/Footer";
 import ProductGrid from "../../components/product/ProductGrid";
-import collectionCover1 from "../../assets/images/collectionCover1.webp";
-import collectionCover2 from "../../assets/images/collectionCover2.webp";
-import collectionCover5 from "../../assets/images/collectionCover5.webp";
 import palaceArchArt from "../../assets/images/vrindavanPalaceArch.webp";
 import { BrandEmblem } from "../../components/common/BrandLogo";
 
 import "./Collections.css";
-
-const LOOKBOOK_HIGHLIGHTS = [
-  { label: "Gopi Dress", category: "Gopi Dress", image: collectionCover1 },
-  { label: "Sarees", category: "Sarees", image: collectionCover2 },
-  { label: "Dhoti Kurta", category: "Dhoti Kurta", image: collectionCover5 },
-];
 
 const SUBSECTIONS = [
   { key: "all", label: "All Creations", tag: "Complete Catalog" },
@@ -633,22 +624,6 @@ function Collections() {
                   ⚖️ Fair Weight Shipping
                 </span>
               </div>
-            </div>
-
-            {/* Staggered Gold-Bordered Lookbook Frames (Top Collection Showcase) */}
-            <div className="collections-hero-lookbook" aria-label="Featured collections preview">
-              {LOOKBOOK_HIGHLIGHTS.map((card, i) => (
-                <button
-                  key={card.category}
-                  type="button"
-                  className={`hero-lookbook-arch arch-pos-${i + 1}`}
-                  onClick={() => handleCategoryClick(card.category)}
-                  title={`Explore ${card.label}`}
-                >
-                  <img src={card.image} alt={card.label} />
-                  <span className="hero-lookbook-caption">{card.label}</span>
-                </button>
-              ))}
             </div>
           </div>
 

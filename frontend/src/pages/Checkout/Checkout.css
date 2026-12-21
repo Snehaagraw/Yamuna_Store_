@@ -4,7 +4,7 @@
 
 .checkout-page {
   min-height: 90vh;
-  padding: 130px 4vw 90px;
+  padding: 164px 4vw 90px;
   background: #fbf9f5; /* Subtle cream canvas */
   color: var(--maroon-dark);
 }
@@ -1123,6 +1123,10 @@
    ========================================================= */
 
 @media (max-width: 960px) {
+  .checkout-page {
+    padding: 114px 4vw 70px;
+  }
+
   .checkout-layout {
     grid-template-columns: 1fr;
     gap: 30px;
@@ -1135,7 +1139,7 @@
 
 @media (max-width: 600px) {
   .checkout-page {
-    padding: 100px 4vw 70px;
+    padding: 108px 4vw 70px;
   }
 
   .hostinger-step-card,

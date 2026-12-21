@@ -4,7 +4,7 @@
 
 .customer-account-page {
   min-height: 85vh;
-  padding: 130px 4vw 90px;
+  padding: 164px 4vw 90px;
   background: var(--cream);
   color: var(--maroon-dark);
 }
@@ -922,5 +922,11 @@
 .tracking-hint {
   font-size: 11px;
   color: #64748b;
+}
+
+@media (max-width: 960px) {
+  .customer-account-page {
+    padding: 112px 4vw 60px;
+  }
 }
 

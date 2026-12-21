@@ -4,7 +4,7 @@
 
 .order-success-page {
   min-height: 85vh;
-  padding: 130px 4vw 80px;
+  padding: 164px 4vw 80px;
   background: var(--cream);
   color: var(--maroon-dark);
 }
@@ -222,6 +222,12 @@
 .order-support-note a {
   color: var(--maroon);
   font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .order-success-page {
+    padding: 112px 4vw 60px;
+  }
 }
 
 @media (max-width: 600px) {

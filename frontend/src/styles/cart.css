@@ -46,7 +46,7 @@
 
 .cart-page {
   min-height: 70vh;
-  padding: 130px 0 90px;
+  padding: 164px 0 90px;
   background: #ffffff;
   color: var(--text-primary);
 }
@@ -380,7 +380,11 @@
    RESPONSIVE
    ========================================================= */
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
+  .cart-page {
+    padding: 114px 0 70px;
+  }
+
   .cart-layout {
     grid-template-columns: 1fr;
     gap: 36px;
@@ -393,7 +397,7 @@
 
 @media (max-width: 600px) {
   .cart-page {
-    padding: 110px 0 60px;
+    padding: 108px 0 60px;
   }
 
   .cart-container {

@@ -4,7 +4,7 @@
 
 .customer-auth-page {
   min-height: 85vh;
-  padding: 130px 4vw 80px;
+  padding: 164px 4vw 80px;
   background: var(--cream);
   color: var(--maroon-dark);
   display: flex;
@@ -277,9 +277,15 @@
   color: var(--maroon-dark);
 }
 
+@media (max-width: 960px) {
+  .customer-auth-page {
+    padding: 114px 5vw 60px;
+  }
+}
+
 @media (max-width: 600px) {
   .customer-auth-page {
-    padding: 100px 5vw 60px;
+    padding: 108px 5vw 60px;
   }
 
   .customer-auth-card {

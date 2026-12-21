@@ -4,7 +4,7 @@
 
 .help-page {
   min-height: 85vh;
-  padding: 130px 4vw 90px;
+  padding: 164px 4vw 90px;
   background: var(--cream);
   color: var(--maroon-dark);
 }
@@ -534,9 +534,15 @@
    RESPONSIVE DESIGN
    ========================================================= */
 
+@media (max-width: 960px) {
+  .help-page {
+    padding: 114px 5vw 60px;
+  }
+}
+
 @media (max-width: 768px) {
   .help-page {
-    padding: 100px 5vw 60px;
+    padding: 108px 5vw 60px;
   }
 
   .help-contact-banner {

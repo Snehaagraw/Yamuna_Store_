@@ -16,7 +16,7 @@
 .collections-hero {
   position: relative;
   width: 100%;
-  padding: 152px 0 46px;
+  padding: 158px 0 38px;
   background: linear-gradient(155deg, #fffdf9 0%, #faf5eb 55%, #f3e4cf 100%);
   border-bottom: 2px solid rgba(201, 152, 70, 0.45);
   overflow: hidden;
@@ -27,9 +27,9 @@
   inset: 0;
   background-image: var(--hero-arch-art);
   background-size: 380px auto;
-  background-position: right center;
+  background-position: center;
   background-repeat: repeat-x;
-  opacity: 0.08;
+  opacity: 0.06;
   filter: sepia(0.6) hue-rotate(-50deg);
   pointer-events: none;
 }
@@ -37,17 +37,15 @@
 .collections-hero-inner {
   position: relative;
   z-index: 2;
-  width: min(1280px, calc(100% - 8vw));
+  width: min(860px, calc(100% - 8vw));
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 36px;
-  align-items: center;
+  text-align: center;
 }
 
 .collections-eyebrow {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   margin: 0 0 12px;
   color: var(--maroon);
@@ -74,8 +72,8 @@
 }
 
 .collections-hero p {
-  max-width: 600px;
-  margin: 14px 0 0;
+  max-width: 640px;
+  margin: 14px auto 0;
   color: var(--text-secondary);
   font-size: 0.95rem;
   line-height: 1.65;
@@ -84,6 +82,7 @@
 .collections-hero-ribbon {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 20px;
@@ -100,64 +99,6 @@
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--maroon-dark);
-}
-
-/* Right Staggered Lookbook Arch Cards */
-.collections-hero-lookbook {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  align-items: end;
-}
-
-.hero-lookbook-arch {
-  position: relative;
-  aspect-ratio: 3 / 4.2;
-  padding: 4px;
-  border-radius: 90px 90px 10px 10px;
-  border: 1.5px solid var(--gold);
-  background: var(--maroon);
-  overflow: hidden;
-  cursor: pointer;
-  box-shadow: 0 12px 26px rgba(67, 11, 22, 0.16);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.hero-lookbook-arch.arch-pos-2 {
-  transform: translateY(-12px);
-}
-
-.hero-lookbook-arch:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 16px 32px rgba(67, 11, 22, 0.25);
-}
-
-.hero-lookbook-arch.arch-pos-2:hover {
-  transform: translateY(-18px);
-}
-
-.hero-lookbook-arch img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 18%;
-  border-radius: 85px 85px 6px 6px;
-  display: block;
-}
-
-.hero-lookbook-caption {
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: 6px;
-  padding: 18px 6px 6px;
-  border-radius: 0 0 6px 6px;
-  background: linear-gradient(to top, rgba(67, 11, 22, 0.92), transparent);
-  color: #faf5eb;
-  font-family: var(--font-display);
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-align: center;
 }
 
 .collections-hero-scallop {
@@ -861,15 +802,6 @@
    ========================================================= */
 
 @media (max-width: 1060px) {
-  .collections-hero-inner {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .collections-hero-lookbook {
-    max-width: 440px;
-  }
-
   .subsections-tabs-wrapper {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -880,9 +812,9 @@
   }
 }
 
-@media (max-width: 920px) {
+@media (max-width: 960px) {
   .collections-hero {
-    padding: 112px 0 34px;
+    padding: 112px 0 30px;
   }
 
   .collections-catalog-layout {

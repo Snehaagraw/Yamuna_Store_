@@ -4,7 +4,7 @@
 
 .product-details-page {
   min-height: 100dvh;
-  padding: 148px 5vw 90px;
+  padding: 164px 5vw 90px;
   background: var(--cream);
   color: var(--maroon-dark);
   overflow-x: hidden;
@@ -1009,9 +1009,15 @@
   }
 }
 
+@media (max-width: 960px) {
+  .product-details-page {
+    padding: 112px 24px 70px;
+  }
+}
+
 @media (max-width: 600px) {
   .product-details-page {
-    padding: 100px 18px 60px;
+    padding: 106px 18px 60px;
   }
 
   .product-breadcrumbs {
