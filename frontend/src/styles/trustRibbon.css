@@ -5,9 +5,9 @@
 .trust-ribbon-section {
   position: relative;
   z-index: 10;
-  background: var(--cream);
+  background: linear-gradient(180deg, #f5ecdd 0%, #faf5eb 100%);
   color: var(--text-primary);
-  padding: 54px 5vw;
+  padding: 58px 5vw;
   border-top: 1px solid var(--border-light);
   border-bottom: 1px solid var(--border-light);
 }

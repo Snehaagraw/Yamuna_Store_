@@ -6,9 +6,9 @@
   position: relative;
   overflow: hidden;
   padding: 78px 5vw 82px;
-  background-color: #13223b;
-  border-top: 2px solid rgba(231, 200, 136, 0.45);
-  border-bottom: 2px solid rgba(231, 200, 136, 0.45);
+  background-color: #162742;
+  border-top: 2px solid rgba(201, 152, 70, 0.55);
+  border-bottom: 2px solid rgba(201, 152, 70, 0.55);
 }
 
 .new-arrivals-backdrop {
@@ -18,7 +18,7 @@
   background-size: 460px auto;
   background-position: center top;
   background-repeat: repeat-x;
-  opacity: 0.34;
+  opacity: 0.36;
   filter: saturate(1.1);
   pointer-events: none;
 }
@@ -26,11 +26,11 @@
 .new-arrivals-scrim {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(16, 30, 54, 0.72) 0%,
-    rgba(13, 24, 44, 0.88) 70%,
-    rgba(11, 20, 38, 0.94) 100%
+  background: linear-gradient(
+    180deg,
+    rgba(22, 39, 66, 0.8) 0%,
+    rgba(19, 34, 58, 0.78) 55%,
+    rgba(56, 17, 32, 0.88) 100%
   );
   pointer-events: none;
 }
@@ -82,6 +82,7 @@
 
 .new-arrivals-rail {
   display: flex;
+  align-items: stretch;
   gap: 20px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -98,7 +99,13 @@
 .new-arrivals-slot {
   flex: 0 0 calc((100% - 60px) / 4);
   min-width: 225px;
+  display: flex;
   scroll-snap-align: start;
+}
+
+.new-arrivals-slot .product-card {
+  width: 100%;
+  height: 100%;
 }
 
 .new-arrivals-arrow {

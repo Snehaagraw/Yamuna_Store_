@@ -8,7 +8,6 @@ import OriginBanner from "./components/common/OriginBanner";
 import TrustRibbon from "./components/common/TrustRibbon";
 import CollectionsSection from "./components/common/CollectionsSection";
 import NewArrivalsSection from "./components/product/NewArrivalsSection";
-import FeaturedProducts from "./components/product/FeaturedProducts";
 import ReviewsSection from "./components/common/ReviewsSection";
 import AboutSection from "./components/common/AboutSection";
 import Footer from "./components/footer/Footer";
@@ -139,7 +138,6 @@ function HomePage() {
         <OriginBanner />
         <CollectionsSection />
         <NewArrivalsSection />
-        <FeaturedProducts />
         <AboutSection />
         <TrustRibbon />
         <ReviewsSection />

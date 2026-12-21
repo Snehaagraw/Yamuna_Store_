@@ -6,7 +6,7 @@
   position: relative;
   z-index: 2;
   padding: 82px 6vw 90px;
-  background: var(--cream);
+  background: #fffdf9;
   color: var(--text-primary);
   border-bottom: 1px solid var(--border-light);
 }
