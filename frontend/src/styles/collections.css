@@ -3,6 +3,8 @@
    ========================================================= */
 
 .collections-section {
+  --skeleton-tone: color-mix(in oklab, #faf5eb 82%, #5e1322 18%);
+  --skeleton-highlight: color-mix(in oklab, #faf5eb 94%, #c99846 6%);
   position: relative;
   z-index: 2;
   padding: 68px 6vw 82px;
@@ -10,6 +12,58 @@
   color: var(--text-primary);
   overflow: hidden;
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.collection-card.is-skeleton {
+  pointer-events: none;
+}
+
+.collection-portal-skeleton,
+.mobile-story-skeleton-fill {
+  width: 100%;
+  height: 100%;
+  background-color: var(--skeleton-tone);
+}
+
+.mobile-story-skeleton-fill {
+  border-radius: 50%;
+  border: 2px solid #fffdf9;
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .collection-portal-skeleton.shimmer,
+  .mobile-story-strip.is-skeleton .mobile-story-skeleton-fill {
+    background-image: linear-gradient(
+      110deg,
+      transparent 20%,
+      var(--skeleton-highlight) 50%,
+      transparent 80%
+    );
+    background-size: 220% 100%;
+    animation: ys-collection-shimmer 1.6s linear infinite;
+  }
+}
+
+@keyframes ys-collection-shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
 }
 
 .mobile-story-strip {

@@ -1,5 +1,7 @@
 
+import { useState } from "react";
 import { useCurrency } from "../../context/CurrencyContext";
+import { getProductPrimaryImage, optimizeCloudinaryUrl } from "../../utils/catalogCache";
 
 const SWATCH_COLOR_MAP = {
   white: "#f8f6f2",
@@ -33,19 +35,19 @@ const getSwatchColor = (name = "") => {
 
 function ProductCard({ product, onClick }) {
   const { formatPrice } = useCurrency();
+  const [shouldLoadSecondary, setShouldLoadSecondary] = useState(false);
 
-  const primaryImage =
-    product.images?.[0]?.image ||
-    product.image ||
-    (Array.isArray(product.images) && typeof product.images[0] === "string"
-      ? product.images[0]
-      : "");
+  const rawPrimaryImage = getProductPrimaryImage(product);
+  const primaryImage = optimizeCloudinaryUrl(rawPrimaryImage, { width: 600 });
 
-  const secondaryImage =
+  const rawSecondaryImage =
     product.images && product.images.length > 1
       ? product.images[1]?.image ||
         (typeof product.images[1] === "string" ? product.images[1] : null)
       : null;
+  const secondaryImage = rawSecondaryImage
+    ? optimizeCloudinaryUrl(rawSecondaryImage, { width: 600 })
+    : null;
 
   const categoryName =
     typeof product.category === "string"
@@ -144,6 +146,8 @@ function ProductCard({ product, onClick }) {
     <article
       className={`product-card ${isOutOfStock ? "is-sold-out" : ""}`}
       onClick={onClick}
+      onMouseEnter={() => secondaryImage && setShouldLoadSecondary(true)}
+      onFocus={() => secondaryImage && setShouldLoadSecondary(true)}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={(event) => {
@@ -165,13 +169,15 @@ function ProductCard({ product, onClick }) {
               alt={product.name || "Sacred Vrindavan Attire"}
               className="product-image primary-image"
               loading="lazy"
+              decoding="async"
             />
-            {secondaryImage && (
+            {secondaryImage && shouldLoadSecondary && (
               <img
                 src={secondaryImage}
                 alt={`${product.name || "Product"} alternate angle`}
                 className="product-image secondary-image"
                 loading="lazy"
+                decoding="async"
                 aria-hidden="true"
               />
             )}

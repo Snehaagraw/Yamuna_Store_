@@ -8,6 +8,7 @@ import { useCart } from "../../context/CartContext";
 import { useCurrency } from "../../context/CurrencyContext";
 import ProductImageZoom from "../../components/product/ProductImageZoom";
 import { calculateIndiaPost, parseWeightInGrams } from "../../utils/shippingCalculator";
+import { getCachedProducts, optimizeCloudinaryUrl } from "../../utils/catalogCache";
 
 import "./ProductDetails.css";
 
@@ -50,25 +51,10 @@ function ProductDetails() {
   const { formatPrice, selectedCurrency } = useCurrency();
 
   const findCachedProduct = (targetId) => {
-    try {
-      const cachedAll = sessionStorage.getItem("ys_cached_products_v2");
-      if (cachedAll) {
-        const list = JSON.parse(cachedAll);
-        if (Array.isArray(list)) {
-          const hit = list.find((p) => String(p.id) === String(targetId));
-          if (hit) return hit;
-        }
-      }
-      const cachedFeatured = sessionStorage.getItem("ys_cached_featured");
-      if (cachedFeatured) {
-        const list = JSON.parse(cachedFeatured);
-        if (Array.isArray(list)) {
-          const hit = list.find((p) => String(p.id) === String(targetId));
-          if (hit) return hit;
-        }
-      }
-    } catch {
-      // ignore
+    const cachedAll = getCachedProducts();
+    if (cachedAll.length > 0) {
+      const hit = cachedAll.find((p) => String(p.id) === String(targetId));
+      if (hit) return hit;
     }
     return null;
   };
@@ -511,7 +497,10 @@ function ProductDetails() {
   }
 
   const images = product.images || [];
-  const selectedImageUrl = images[selectedImage]?.image || null;
+  const rawSelectedImageUrl = images[selectedImage]?.image || null;
+  const selectedImageUrl = rawSelectedImageUrl
+    ? optimizeCloudinaryUrl(rawSelectedImageUrl, { width: 1100 })
+    : null;
 
   return (
     <>
@@ -569,8 +558,10 @@ function ProductDetails() {
                           aria-label={imgColorLabel ? `View ${imgColorLabel} photo ${index + 1}` : `View photo ${index + 1}`}
                         >
                           <img
-                            src={image.image}
+                            src={optimizeCloudinaryUrl(image.image, { width: 240 })}
                             alt={`${product.name} view ${index + 1}`}
+                            loading="lazy"
+                            decoding="async"
                           />
                         </button>
                       );

@@ -7,6 +7,13 @@ import Footer from "../../components/footer/Footer";
 import ProductGrid from "../../components/product/ProductGrid";
 import palaceArchArt from "../../assets/images/vrindavanPalaceArch.webp";
 import { BrandEmblem } from "../../components/common/BrandLogo";
+import {
+  getCachedCategories,
+  getCachedProducts,
+  setCachedCategories,
+  setCachedProducts,
+  sortProductsNewest,
+} from "../../utils/catalogCache";
 
 import "./Collections.css";
 
@@ -131,57 +138,15 @@ function Collections() {
 
   const [activeSection, setActiveSection] = useState(initialSection);
   const [activeCategory, setActiveCategory] = useState(rawCategoryParam || "All");
-  const [categories, setCategories] = useState(() => {
-    try {
-      const cached = sessionStorage.getItem("ys_cached_categories_v2");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // ignore
-    }
-    return [];
-  });
-  const [isCategoriesLoading, setIsCategoriesLoading] = useState(() => {
-    try {
-      const cached = sessionStorage.getItem("ys_cached_categories_v2");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return false;
-      }
-    } catch {
-      // ignore
-    }
-    return true;
-  });
-  const [products, setProducts] = useState(() => {
-    try {
-      const cached = sessionStorage.getItem("ys_cached_products_v2");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // ignore
-    }
-    return [];
-  });
+  const [categories, setCategories] = useState(() => getCachedCategories());
+  const [isCategoriesLoading, setIsCategoriesLoading] = useState(
+    () => getCachedCategories().length === 0
+  );
+  const [products, setProducts] = useState(() => getCachedProducts());
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get("search") || "");
-  const [sortBy, setSortBy] = useState("Featured");
+  const [sortBy, setSortBy] = useState("Newest");
   const [onlyInStock, setOnlyInStock] = useState(false);
-  const [loading, setLoading] = useState(() => {
-    try {
-      const cached = sessionStorage.getItem("ys_cached_products_v2");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return false;
-      }
-    } catch {
-      // ignore
-    }
-    return true;
-  });
+  const [loading, setLoading] = useState(() => getCachedProducts().length === 0);
   const [error, setError] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [gridColumns, setGridColumns] = useState(3);
@@ -238,11 +203,7 @@ function Collections() {
         const response = await api.get("/api/categories/");
         if (isMounted && Array.isArray(response.data)) {
           setCategories(response.data);
-          try {
-            sessionStorage.setItem("ys_cached_categories_v2", JSON.stringify(response.data));
-          } catch {
-            // ignore
-          }
+          setCachedCategories(response.data);
         }
       } catch (err) {
         console.error("Failed to fetch dynamic categories in Collections:", err);
@@ -272,11 +233,7 @@ function Collections() {
         const list = Array.isArray(response.data) ? response.data : [];
         setProducts(list);
         if (list.length > 0) {
-          try {
-            sessionStorage.setItem("ys_cached_products_v2", JSON.stringify(list));
-          } catch {
-            // ignore
-          }
+          setCachedProducts(list);
         }
       } catch (err) {
         console.error("Failed to fetch products:", err);
@@ -554,15 +511,14 @@ function Collections() {
           (a.is_new_collection ? 2 : 0) + (a.is_best_seller ? 1 : 0);
         const bFeatured =
           (b.is_new_collection ? 2 : 0) + (b.is_best_seller ? 1 : 0);
-        return bFeatured - aFeatured;
+        if (bFeatured !== aFeatured) return bFeatured - aFeatured;
+        const timeDiff = Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0);
+        return timeDiff !== 0 ? timeDiff : Number(b.id || 0) - Number(a.id || 0);
       });
     }
 
     if (sortBy === "Newest") {
-      result.sort(
-        (a, b) =>
-          new Date(b.created_at || 0) - new Date(a.created_at || 0)
-      );
+      result = sortProductsNewest(result);
     }
 
     if (sortBy === "Price: Low to High") {

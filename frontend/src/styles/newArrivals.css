@@ -158,6 +158,68 @@
   right: -16px;
 }
 
+.new-arrivals-skeleton-card {
+  width: 100%;
+  background: rgba(255, 253, 249, 0.94);
+  border: 1px solid rgba(201, 152, 70, 0.4);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.new-arrivals-skeleton-media {
+  width: 100%;
+  aspect-ratio: 1 / 1.12;
+  background-color: color-mix(in oklab, #faf5eb 82%, #5e1322 18%);
+}
+
+.new-arrivals-skeleton-body {
+  padding: 10px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.new-arrivals-skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background-color: color-mix(in oklab, #faf5eb 80%, #5e1322 20%);
+}
+
+.new-arrivals-skeleton-line.is-sm {
+  width: 45%;
+  height: 10px;
+}
+
+.new-arrivals-skeleton-line.is-lg {
+  width: 88%;
+}
+
+.new-arrivals-skeleton-line.is-md {
+  width: 58%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .new-arrivals-skeleton-card .shimmer {
+    background-image: linear-gradient(
+      110deg,
+      transparent 20%,
+      color-mix(in oklab, #faf5eb 94%, #c99846 6%) 50%,
+      transparent 80%
+    );
+    background-size: 220% 100%;
+    animation: ys-arrival-shimmer 1.6s linear infinite;
+  }
+}
+
+@keyframes ys-arrival-shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
 .new-arrivals-ctas {
   display: flex;
   align-items: center;

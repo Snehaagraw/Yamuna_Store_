@@ -1,4 +1,5 @@
 import axios from "axios";
+import { clearCatalogCache } from "../utils/catalogCache";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
@@ -55,14 +56,7 @@ api.get = (url, config = {}) => {
 
 function clearStorefrontCachesAndRevalidateEdge() {
   if (typeof window === "undefined") return;
-  try {
-    sessionStorage.removeItem("ys_cached_products_v2");
-    sessionStorage.removeItem("ys_cached_categories_v2");
-    sessionStorage.removeItem("ys_cached_featured");
-    sessionStorage.removeItem("ys_cached_collections");
-  } catch {
-    // ignore
-  }
+  clearCatalogCache();
   if (isProdEdgeHost()) {
     fetch("/api/products/?fresh=1", { headers: { Accept: "application/json" } }).catch(() => {});
     fetch("/api/categories/?fresh=1", { headers: { Accept: "application/json" } }).catch(() => {});

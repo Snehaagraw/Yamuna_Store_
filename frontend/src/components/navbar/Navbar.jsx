@@ -4,6 +4,7 @@ import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../api/client";
 import { BrandLogo } from "../common/BrandLogo";
+import { getCachedCategories, setCachedCategories } from "../../utils/catalogCache";
 
 const ANNOUNCEMENTS = [
   "॥ राधे राधे ॥ · ROOTED IN SRI VRINDAVAN DHAM",
@@ -85,7 +86,10 @@ function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef(null);
 
-  const [categories, setCategories] = useState(FALLBACK_CATEGORIES);
+  const [categories, setCategories] = useState(() => {
+    const cached = getCachedCategories();
+    return cached.length > 0 ? cached : FALLBACK_CATEGORIES;
+  });
   const [isDropdownHovered, setIsDropdownHovered] = useState(false);
 
   useEffect(() => {
@@ -95,6 +99,7 @@ function Navbar() {
         const response = await api.get("/api/categories/");
         if (isMounted && Array.isArray(response.data) && response.data.length > 0) {
           setCategories(response.data);
+          setCachedCategories(response.data);
         }
       } catch (err) {
         console.warn("Could not load categories for navbar:", err);

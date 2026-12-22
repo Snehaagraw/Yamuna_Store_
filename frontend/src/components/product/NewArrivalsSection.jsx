@@ -1,26 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../api/client";
 import ProductCard from "./ProductCard";
 import { DiamondDivider } from "../common/BrandLogo";
 import palaceArchArt from "../../assets/images/vrindavanPalaceArch.webp";
+import {
+  getCachedProducts,
+  getProductPrimaryImage,
+  setCachedProducts,
+  sortProductsNewest,
+} from "../../utils/catalogCache";
+
+const NEW_ARRIVALS_LIMIT = 8;
 
 function NewArrivalsSection() {
   const navigate = useNavigate();
   const railRef = useRef(null);
 
-  const [products, setProducts] = useState(() => {
-    try {
-      const cached = sessionStorage.getItem("ys_cached_products_v2");
-      if (cached) {
-        const list = JSON.parse(cached);
-        if (Array.isArray(list) && list.length > 0) return list.slice(0, 8);
-      }
-    } catch {
-      // ignore
-    }
-    return [];
-  });
+  const [allProducts, setAllProducts] = useState(() => getCachedProducts());
+  const [loading, setLoading] = useState(() => getCachedProducts().length === 0);
 
   useEffect(() => {
     let isMounted = true;
@@ -30,21 +28,13 @@ function NewArrivalsSection() {
         if (!isMounted || !Array.isArray(res.data)) return;
         const list = res.data;
         if (list.length > 0) {
-          try {
-            sessionStorage.setItem("ys_cached_products_v2", JSON.stringify(list));
-          } catch {
-            // ignore
-          }
-          const sortedNew = [...list].sort((a, b) => {
-            const aNew = a.is_new_collection ? 1 : 0;
-            const bNew = b.is_new_collection ? 1 : 0;
-            if (bNew !== aNew) return bNew - aNew;
-            return Number(b.id) - Number(a.id);
-          });
-          setProducts(sortedNew.slice(0, 8));
+          setCachedProducts(list);
+          setAllProducts(list);
         }
       } catch (err) {
         console.warn("Could not load new arrivals band:", err);
+      } finally {
+        if (isMounted) setLoading(false);
       }
     };
 
@@ -54,7 +44,17 @@ function NewArrivalsSection() {
     };
   }, []);
 
-  if (products.length === 0) return null;
+  const products = useMemo(
+    () =>
+      sortProductsNewest(allProducts)
+        .filter((item) => Boolean(getProductPrimaryImage(item)))
+        .slice(0, NEW_ARRIVALS_LIMIT),
+    [allProducts]
+  );
+
+  if (!loading && products.length === 0) return null;
+
+  const isColdLoading = loading && products.length === 0;
 
   const scrollRail = (dir) => {
     if (!railRef.current) return;
@@ -80,36 +80,57 @@ function NewArrivalsSection() {
           </p>
         </div>
 
-        <div className="new-arrivals-rail-wrap">
-          <button
-            type="button"
-            className="new-arrivals-arrow is-prev"
-            onClick={() => scrollRail(-1)}
-            aria-label="Scroll previous arrivals"
-          >
-            ‹
-          </button>
+        <p className="sr-only" role="status">
+          {isColdLoading ? "Loading newest arrivals from Vrindavan" : ""}
+        </p>
 
-          <div className="new-arrivals-rail" ref={railRef}>
-            {products.map((item) => (
-              <div className="new-arrivals-slot" key={item.id}>
-                <ProductCard
-                  product={item}
-                  onClick={() => navigate(`/product/${item.id}`)}
-                />
+        {isColdLoading ? (
+          <div className="new-arrivals-rail" aria-busy="true" aria-hidden="true">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div className="new-arrivals-slot" key={idx}>
+                <div className="new-arrivals-skeleton-card">
+                  <div className="new-arrivals-skeleton-media shimmer" />
+                  <div className="new-arrivals-skeleton-body">
+                    <div className="new-arrivals-skeleton-line is-sm shimmer" />
+                    <div className="new-arrivals-skeleton-line is-lg shimmer" />
+                    <div className="new-arrivals-skeleton-line is-md shimmer" />
+                  </div>
+                </div>
               </div>
             ))}
           </div>
+        ) : (
+          <div className="new-arrivals-rail-wrap">
+            <button
+              type="button"
+              className="new-arrivals-arrow is-prev"
+              onClick={() => scrollRail(-1)}
+              aria-label="Scroll previous arrivals"
+            >
+              ‹
+            </button>
 
-          <button
-            type="button"
-            className="new-arrivals-arrow is-next"
-            onClick={() => scrollRail(1)}
-            aria-label="Scroll next arrivals"
-          >
-            ›
-          </button>
-        </div>
+            <div className="new-arrivals-rail" ref={railRef}>
+              {products.map((item) => (
+                <div className="new-arrivals-slot" key={item.id}>
+                  <ProductCard
+                    product={item}
+                    onClick={() => navigate(`/product/${item.id}`)}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="new-arrivals-arrow is-next"
+              onClick={() => scrollRail(1)}
+              aria-label="Scroll next arrivals"
+            >
+              ›
+            </button>
+          </div>
+        )}
 
         <div className="new-arrivals-ctas">
           <Link to="/collections?section=women" className="new-arrivals-pill">

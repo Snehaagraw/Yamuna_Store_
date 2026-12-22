@@ -1,39 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../api/client";
-
-import collectionCover1 from "../../assets/images/collectionCover1.webp";
-import collectionCover2 from "../../assets/images/collectionCover2.webp";
-import collectionCover3 from "../../assets/images/collectionCover3.webp";
-import collectionCover4 from "../../assets/images/collectionCover4.webp";
-import collectionCover5 from "../../assets/images/collectionCover5.webp";
-
-const INITIAL_FLAGSHIP_COLLECTIONS = [
-  {
-    id: "gopi-dress",
-    title: "Gopi Dress",
-    category: "Gopi Dress",
-    image: collectionCover1,
-  },
-  {
-    id: "sarees",
-    title: "Sarees",
-    category: "Sarees",
-    image: collectionCover2,
-  },
-  {
-    id: "kurties",
-    title: "Kurties",
-    category: "Kurties",
-    image: collectionCover3,
-  },
-  {
-    id: "dhoti-kurta",
-    title: "Dhoti Kurta",
-    category: "Dhoti Kurta",
-    image: collectionCover5,
-  },
-];
+import {
+  getCachedCategories,
+  getCachedProducts,
+  getProductPrimaryImage,
+  optimizeCloudinaryUrl,
+  setCachedCategories,
+  setCachedProducts,
+  sortProductsNewest,
+} from "../../utils/catalogCache";
 
 const QUICK_STORY_SPECS = [
   {
@@ -68,7 +44,7 @@ const QUICK_STORY_SPECS = [
     key: "accessories",
     label: "Accessories",
     to: "/collections?section=accessories",
-    categoryNames: ["bags", "dupatta-harinam chadar", "accessories"],
+    categoryNames: ["bead-bags", "bags", "dupatta-harinam chadar", "accessories"],
     section: "accessories",
   },
   {
@@ -79,12 +55,18 @@ const QUICK_STORY_SPECS = [
   },
 ];
 
-const getProductImage = (product) =>
-  product?.images?.[0]?.image ||
-  product?.image ||
-  (Array.isArray(product?.images) && typeof product.images[0] === "string"
-    ? product.images[0]
-    : "");
+const MAX_DISPLAY_SLOTS = 4;
+
+const PRIORITY_ORDER = [
+  "gopi dress",
+  "sarees",
+  "lehanga-kurti",
+  "dhoti-kurta set",
+  "anarkali",
+  "kurta",
+  "bead-bags",
+  "bags",
+];
 
 const getProductCatName = (product) =>
   (typeof product?.category === "string"
@@ -99,75 +81,73 @@ const getProductSection = (product) =>
     .toLowerCase()
     .trim();
 
-const resolveQuickStories = (categories = [], products = []) =>
+const resolveQuickStories = (categories = [], newestProducts = []) =>
   QUICK_STORY_SPECS.map((spec) => {
-    if (spec.isAllPieces) {
-      return spec;
-    }
+    if (spec.isAllPieces) return spec;
 
-    const matchedProductByCat = products.find((p) => {
+    const matchedProductByCat = newestProducts.find((p) => {
       const cat = getProductCatName(p);
-      return spec.categoryNames.some((target) => cat === target) && getProductImage(p);
+      return spec.categoryNames.some((target) => cat === target) && getProductPrimaryImage(p);
     });
 
     const matchedCategory = categories.find((c) =>
       spec.categoryNames.some((target) => (c?.name || "").toLowerCase().trim() === target)
     );
 
-    const matchedProductBySection = products.find(
-      (p) => getProductSection(p) === spec.section && getProductImage(p)
+    const matchedProductBySection = newestProducts.find(
+      (p) => getProductSection(p) === spec.section && getProductPrimaryImage(p)
     );
 
-    const image =
-      getProductImage(matchedProductByCat) ||
+    const rawImage =
+      getProductPrimaryImage(matchedProductByCat) ||
       matchedCategory?.image ||
-      getProductImage(matchedProductBySection) ||
+      getProductPrimaryImage(matchedProductBySection) ||
       "";
 
     return {
       ...spec,
-      image,
+      image: optimizeCloudinaryUrl(rawImage, { width: 240 }),
     };
   });
 
-const FALLBACK_COVERS = {
-  "gopi dress": collectionCover1,
-  sarees: collectionCover2,
-  kurties: collectionCover3,
-  dupattas: collectionCover4,
-  "dhoti kurta": collectionCover5,
+const resolveFlagshipCollections = (categories = [], newestProducts = []) => {
+  if (!Array.isArray(categories) || categories.length === 0) return [];
+
+  const sorted = [...categories].sort((a, b) => {
+    const nameA = (a?.name || "").toLowerCase().trim();
+    const nameB = (b?.name || "").toLowerCase().trim();
+    const indexA = PRIORITY_ORDER.indexOf(nameA);
+    const indexB = PRIORITY_ORDER.indexOf(nameB);
+    if (indexA !== -1 && indexB !== -1) return indexA - indexB;
+    if (indexA !== -1) return -1;
+    if (indexB !== -1) return 1;
+    return 0;
+  });
+
+  return sorted
+    .slice(0, MAX_DISPLAY_SLOTS)
+    .map((cat) => {
+      const catKey = (cat?.name || "").toLowerCase().trim();
+      const latestProduct = newestProducts.find(
+        (p) => getProductCatName(p) === catKey && getProductPrimaryImage(p)
+      );
+      const rawImage = getProductPrimaryImage(latestProduct) || cat?.image || "";
+      return {
+        id: cat.id,
+        title: cat.name,
+        category: cat.name,
+        image: optimizeCloudinaryUrl(rawImage, { width: 600 }),
+      };
+    })
+    .filter((item) => Boolean(item.image));
 };
 
-const MAX_DISPLAY_SLOTS = 4;
-
-const PRIORITY_ORDER = ["gopi dress", "sarees", "dhoti kurta", "kurties", "dupattas"];
-
 function CollectionsSection() {
-  const [collections, setCollections] = useState(() => {
-    try {
-      const cached = sessionStorage.getItem("ys_cached_collections");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // ignore
-    }
-    return INITIAL_FLAGSHIP_COLLECTIONS;
-  });
-
-  const [quickStories, setQuickStories] = useState(() => {
-    try {
-      const cached = sessionStorage.getItem("ys_cached_quick_stories_v2");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // ignore
-    }
-    return QUICK_STORY_SPECS;
-  });
+  const [categories, setCategories] = useState(() => getCachedCategories());
+  const [products, setProducts] = useState(() => getCachedProducts());
+  const [loading, setLoading] = useState(
+    () => getCachedCategories().length === 0 && getCachedProducts().length === 0
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -179,80 +159,27 @@ function CollectionsSection() {
         ]);
         if (!isMounted) return;
 
-        const categories =
-          catRes.status === "fulfilled" && Array.isArray(catRes.value?.data)
-            ? catRes.value.data
-            : [];
+        if (catRes.status === "fulfilled" && Array.isArray(catRes.value?.data)) {
+          setCategories(catRes.value.data);
+          setCachedCategories(catRes.value.data);
+        }
 
         const rawProdData =
           prodRes.status === "fulfilled" ? prodRes.value?.data : null;
-        const products = Array.isArray(rawProdData)
+        const prodList = Array.isArray(rawProdData)
           ? rawProdData
           : Array.isArray(rawProdData?.results)
           ? rawProdData.results
           : [];
 
-        if (categories.length > 0 || products.length > 0) {
-          const resolvedStories = resolveQuickStories(categories, products);
-          setQuickStories(resolvedStories);
-          try {
-            sessionStorage.setItem(
-              "ys_cached_quick_stories_v2",
-              JSON.stringify(resolvedStories)
-            );
-          } catch {
-            // ignore
-          }
-        }
-
-        if (categories.length > 0) {
-          const fallbackList = [
-            collectionCover1,
-            collectionCover2,
-            collectionCover3,
-            collectionCover4,
-            collectionCover5,
-          ];
-
-          const sorted = [...categories].sort((a, b) => {
-            const indexA = PRIORITY_ORDER.indexOf(a.name.toLowerCase().trim());
-            const indexB = PRIORITY_ORDER.indexOf(b.name.toLowerCase().trim());
-            if (indexA !== -1 && indexB !== -1) return indexA - indexB;
-            if (indexA !== -1) return -1;
-            if (indexB !== -1) return 1;
-            return 0;
-          });
-
-          const limited = sorted.slice(0, MAX_DISPLAY_SLOTS);
-
-          const dynamicCollections = limited.map((cat, index) => {
-            const key = cat.name.toLowerCase().trim();
-            const fallback =
-              FALLBACK_COVERS[key] || fallbackList[index % fallbackList.length];
-
-            return {
-              id: cat.id,
-              title: cat.name,
-              category: cat.name,
-              image: cat.image || fallback,
-            };
-          });
-
-          setCollections(dynamicCollections);
-          try {
-            sessionStorage.setItem(
-              "ys_cached_collections",
-              JSON.stringify(dynamicCollections)
-            );
-          } catch {
-            // ignore
-          }
+        if (prodList.length > 0) {
+          setProducts(prodList);
+          setCachedProducts(prodList);
         }
       } catch (err) {
-        console.error(
-          "Failed to load dynamic collections for home section:",
-          err
-        );
+        console.error("Failed to load dynamic collections for home section:", err);
+      } finally {
+        if (isMounted) setLoading(false);
       }
     };
 
@@ -262,12 +189,30 @@ function CollectionsSection() {
     };
   }, []);
 
-  const displayCollections = collections.slice(0, MAX_DISPLAY_SLOTS);
+  const newestProducts = useMemo(() => sortProductsNewest(products), [products]);
+  const quickStories = useMemo(
+    () => resolveQuickStories(categories, newestProducts),
+    [categories, newestProducts]
+  );
+  const displayCollections = useMemo(
+    () => resolveFlagshipCollections(categories, newestProducts),
+    [categories, newestProducts]
+  );
+
+  const isColdLoading = loading && displayCollections.length === 0;
 
   return (
     <section className="collections-section">
-      {/* Mobile Story Strip (Live Product Thumbnails + Explore All Arrow) */}
-      <div className="mobile-story-strip" aria-label="Quick category browse">
+      <p className="sr-only" role="status">
+        {isColdLoading ? "Loading latest Yamuna Store collections" : ""}
+      </p>
+
+      {/* Mobile Story Strip (Live Latest Product Thumbnails + Explore All Arrow) */}
+      <div
+        className={`mobile-story-strip${isColdLoading ? " is-skeleton" : ""}`}
+        aria-label="Quick category browse"
+        aria-busy={isColdLoading || undefined}
+      >
         {quickStories.map((story) => (
           <Link to={story.to} className="mobile-story-item" key={story.key || story.label}>
             <span className="mobile-story-ring">
@@ -288,9 +233,9 @@ function CollectionsSection() {
                   </svg>
                 </span>
               ) : story.image ? (
-                <img src={story.image} alt={story.label} loading="lazy" />
+                <img src={story.image} alt={story.label} loading="lazy" decoding="async" />
               ) : (
-                <span className="mobile-story-icon-circle" aria-hidden="true" />
+                <span className="mobile-story-skeleton-fill" aria-hidden="true" />
               )}
             </span>
             <span className="mobile-story-label">{story.label}</span>
@@ -314,8 +259,23 @@ function CollectionsSection() {
         </Link>
       </div>
 
-      <div className="collection-grid">
-        {displayCollections.map((collection, index) => (
+      {isColdLoading ? (
+        <div
+          className="collection-grid"
+          aria-busy="true"
+          aria-hidden="true"
+        >
+          {Array.from({ length: MAX_DISPLAY_SLOTS }).map((_, idx) => (
+            <div className="collection-card haveli-portal-card is-skeleton" key={idx}>
+              <div className="haveli-portal-inner">
+                <div className="collection-portal-skeleton shimmer" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="collection-grid">
+          {displayCollections.map((collection, index) => (
             <Link
               to={`/collections?category=${encodeURIComponent(collection.category)}`}
               className="collection-card haveli-portal-card"
@@ -328,6 +288,7 @@ function CollectionsSection() {
                     alt={collection.title}
                     className="collection-card-image"
                     loading="lazy"
+                    decoding="async"
                   />
                   <div className="haveli-portal-scrim" aria-hidden="true" />
                 </div>
@@ -339,8 +300,9 @@ function CollectionsSection() {
                 </div>
               </div>
             </Link>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
