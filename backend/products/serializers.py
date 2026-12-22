@@ -611,6 +611,15 @@ class ReviewSerializer(serializers.ModelSerializer):
             "comment",
             "is_verified",
             "is_featured",
+            "owner_reply",
+            "owner_replied_at",
             "created_at",
+            "updated_at",
         ]
-        read_only_fields = ["id", "is_verified", "created_at"]
+        read_only_fields = [
+            "id",
+            "is_verified",
+            "owner_replied_at",
+            "created_at",
+            "updated_at",
+        ]

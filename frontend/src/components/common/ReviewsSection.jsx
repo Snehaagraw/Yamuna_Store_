@@ -23,8 +23,11 @@ function ReviewsSection() {
     const fetchReviews = async () => {
       try {
         const res = await api.get("/api/reviews/");
-        if (isMounted && res.data && Array.isArray(res.data)) {
-          setReviewsList(res.data);
+        const list = Array.isArray(res.data)
+          ? res.data
+          : res.data?.results || [];
+        if (isMounted) {
+          setReviewsList(list);
         }
       } catch (err) {
         console.error("Failed to load real-time reviews:", err);
@@ -161,6 +164,15 @@ function ReviewsSection() {
                     </small>
                   </div>
                 </div>
+
+                {item.owner_reply && (
+                  <div className="review-owner-reply">
+                    <div className="review-owner-reply-header">
+                      <span>॥ राधे राधे ॥ · Yamuna Store Reply</span>
+                    </div>
+                    <p>{item.owner_reply}</p>
+                  </div>
+                )}
               </article>
             ))}
           </div>

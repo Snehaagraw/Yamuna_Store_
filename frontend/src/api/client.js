@@ -66,6 +66,7 @@ function clearStorefrontCachesAndRevalidateEdge() {
   if (isProdEdgeHost()) {
     fetch("/api/products/?fresh=1", { headers: { Accept: "application/json" } }).catch(() => {});
     fetch("/api/categories/?fresh=1", { headers: { Accept: "application/json" } }).catch(() => {});
+    fetch("/api/reviews/?fresh=1", { headers: { Accept: "application/json" } }).catch(() => {});
   }
 }
 
@@ -116,6 +117,7 @@ api.interceptors.request.use(
       url.includes("all=true") ||
       (url.startsWith("/api/categories/") && method !== "get") ||
       (url.startsWith("/api/products/") && method !== "get") ||
+      (url.startsWith("/api/reviews/") && method !== "get") ||
       (url.includes("/api/orders/") && !url.includes("my-orders") && method !== "post");
 
     if (isAdminEndpoint && adminToken) {
@@ -166,7 +168,7 @@ api.interceptors.response.use(
     const url = response.config?.url || "";
     if (
       ["post", "put", "patch", "delete"].includes(method) &&
-      (url.includes("/api/products") || url.includes("/api/categories"))
+      (url.includes("/api/products") || url.includes("/api/categories") || url.includes("/api/reviews"))
     ) {
       clearStorefrontCachesAndRevalidateEdge();
     }

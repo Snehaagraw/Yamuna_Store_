@@ -34,10 +34,47 @@ class ReviewSecurityTests(APITestCase):
             "rating": 5,
             "comment": "Great quality!",
             "is_featured": True,
+            "owner_reply": "Spoofed reply",
         }, format="json")
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
         self.assertFalse(res.data["is_verified"])
         self.assertFalse(res.data["is_featured"])
+        self.assertEqual(res.data["owner_reply"], "")
+        self.assertIsNone(res.data["owner_replied_at"])
+
+    def test_anonymous_cannot_edit_or_reply_review(self):
+        res = self.client.patch(
+            f"/api/reviews/{self.review.id}/",
+            {"comment": "Tampered", "owner_reply": "Fake reply"},
+            format="json",
+        )
+        self.assertIn(res.status_code, (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN))
+
+    def test_admin_can_edit_reply_and_clear_reply_on_review(self):
+        self.client.force_authenticate(user=self.admin)
+        res = self.client.patch(
+            f"/api/reviews/{self.review.id}/",
+            {
+                "comment": "Updated review text",
+                "rating": 4,
+                "owner_reply": "Radhe Radhe! Thank you for your blessings.",
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data["comment"], "Updated review text")
+        self.assertEqual(res.data["rating"], 4)
+        self.assertEqual(res.data["owner_reply"], "Radhe Radhe! Thank you for your blessings.")
+        self.assertIsNotNone(res.data["owner_replied_at"])
+
+        clear_res = self.client.patch(
+            f"/api/reviews/{self.review.id}/",
+            {"owner_reply": ""},
+            format="json",
+        )
+        self.assertEqual(clear_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(clear_res.data["owner_reply"], "")
+        self.assertIsNone(clear_res.data["owner_replied_at"])
 
     def test_anonymous_cannot_delete_review(self):
         res = self.client.delete(f"/api/reviews/{self.review.id}/")

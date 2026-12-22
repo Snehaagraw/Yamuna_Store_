@@ -6,6 +6,7 @@ import AdminAddProduct from "./AdminAddProduct";
 import AdminCategories from "./AdminCategories";
 import AdminOrders from "./AdminOrders";
 import AdminCustomers from "./AdminCustomers";
+import AdminReviews from "./AdminReviews";
 import { BrandLogo } from "../../components/common/BrandLogo";
 
 import "./AdminDashboard.css";
@@ -54,6 +55,12 @@ function AdminDashboard() {
 
   const handleCustomersClick = () => {
     setActiveSection("customers");
+    setShowAddProduct(false);
+    setEditingProduct(null);
+  };
+
+  const handleReviewsClick = () => {
+    setActiveSection("reviews");
     setShowAddProduct(false);
     setEditingProduct(null);
   };
@@ -121,6 +128,10 @@ function AdminDashboard() {
 
     if (activeSection === "customers") {
       return <AdminCustomers />;
+    }
+
+    if (activeSection === "reviews") {
+      return <AdminReviews />;
     }
 
     return null;
@@ -205,6 +216,18 @@ function AdminDashboard() {
             onClick={handleCustomersClick}
           >
             Customers
+          </button>
+
+          <button
+            type="button"
+            className={
+              activeSection === "reviews"
+                ? "admin-dashboard-tab active"
+                : "admin-dashboard-tab"
+            }
+            onClick={handleReviewsClick}
+          >
+            Reviews
           </button>
         </nav>
 

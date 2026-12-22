@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from xml.sax.saxutils import escape
 from django.http import HttpResponse
 from django.db.models import Count, Q
+from django.utils import timezone
 from rest_framework import permissions, status, viewsets
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
@@ -256,17 +257,40 @@ class ReviewViewSet(viewsets.ModelViewSet):
         except Exception:
             is_verified_purchase = False
 
-        # Only staff can mark a review as featured on creation
+        # Only staff can mark a review as featured or set an owner reply on creation
+        is_staff = bool(user and user.is_staff)
         is_featured_allowed = (
             bool(serializer.validated_data.get("is_featured", False))
-            if (user and user.is_staff)
+            if is_staff
             else False
         )
+        raw_reply = (serializer.validated_data.get("owner_reply") or "").strip()
+        owner_reply = raw_reply if is_staff else ""
+        owner_replied_at = timezone.now() if owner_reply else None
 
         serializer.save(
             is_verified=is_verified_purchase,
-            is_featured=is_featured_allowed
+            is_featured=is_featured_allowed,
+            owner_reply=owner_reply,
+            owner_replied_at=owner_replied_at,
         )
+
+    def perform_update(self, serializer):
+        if "owner_reply" in serializer.validated_data:
+            new_reply = (serializer.validated_data.get("owner_reply") or "").strip()
+            existing_reply = (serializer.instance.owner_reply or "").strip()
+            if not new_reply:
+                serializer.save(owner_reply="", owner_replied_at=None)
+                return
+            replied_at = (
+                serializer.instance.owner_replied_at
+                if new_reply == existing_reply and serializer.instance.owner_replied_at
+                else timezone.now()
+            )
+            serializer.save(owner_reply=new_reply, owner_replied_at=replied_at)
+            return
+
+        serializer.save()
 
 
 def dynamic_sitemap_xml(request):

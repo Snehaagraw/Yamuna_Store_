@@ -395,6 +395,14 @@ class Review(models.Model):
     is_featured = models.BooleanField(
         default=False
     )
+    owner_reply = models.TextField(
+        blank=True,
+        default=""
+    )
+    owner_replied_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
     created_at = models.DateTimeField(
         auto_now_add=True
     )
