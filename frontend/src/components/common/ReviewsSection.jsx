@@ -77,23 +77,46 @@ function ReviewsSection() {
     setErrorMsg("");
     setSuccessMsg("");
     setIsModalOpen(true);
+    // Wake Render backend proactively while devotee writes their review
+    api.get("/api/ping/", { timeout: 45000 }).catch(() => {});
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.comment.trim()) return;
 
+    const payload = {
+      name: form.name.trim(),
+      location: form.location.trim() || "India",
+      rating: Number(form.rating),
+      title: form.title.trim() || "Devotional Blessings",
+      comment: form.comment.trim(),
+      is_featured: true,
+    };
+
+    const postReviewWithRetry = async (attempt = 0) => {
+      try {
+        return await api.post("/api/reviews/", payload, { timeout: 55000 });
+      } catch (err) {
+        const status = err?.response?.status;
+        const isTransient =
+          !err?.response ||
+          err?.code === "ECONNABORTED" ||
+          status === 429 ||
+          (status >= 500 && status <= 504);
+
+        if (isTransient && attempt < 2) {
+          await new Promise((r) => setTimeout(r, attempt === 0 ? 1800 : 3200));
+          return postReviewWithRetry(attempt + 1);
+        }
+        throw err;
+      }
+    };
+
     try {
       setSubmitting(true);
       setErrorMsg("");
-      const res = await api.post("/api/reviews/", {
-        name: form.name.trim(),
-        location: form.location.trim() || "India",
-        rating: Number(form.rating),
-        title: form.title.trim() || "Devotional Blessings",
-        comment: form.comment.trim(),
-        is_featured: true,
-      });
+      const res = await postReviewWithRetry();
 
       setReviewsList((prev) => [res.data, ...prev]);
       setSuccessMsg("Radhe Radhe! Your review has been lovingly received.");
@@ -104,7 +127,13 @@ function ReviewsSection() {
       }, 2500);
     } catch (err) {
       console.error("Failed to submit review:", err);
-      setErrorMsg("Unable to post review right now. Please try again in a moment.");
+      const data = err?.response?.data;
+      const detail =
+        data?.detail ||
+        data?.comment?.[0] ||
+        data?.name?.[0] ||
+        "Unable to post review right now. Please wait a few seconds and try again.";
+      setErrorMsg(detail);
     } finally {
       setSubmitting(false);
     }

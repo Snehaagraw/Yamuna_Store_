@@ -151,7 +151,8 @@ api.interceptors.request.use(
     } else if (
       adminToken &&
       !url.includes("/api/auth/customer-login") &&
-      !url.includes("/api/auth/register")
+      !url.includes("/api/auth/register") &&
+      !(url.includes("/api/reviews") && method === "post")
     ) {
       config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${adminToken}`;
@@ -203,9 +204,12 @@ api.interceptors.response.use(
     ) {
       if (
         !originalRequest._retry &&
-        method === "get" &&
-        (url.includes("/api/products/") || url.includes("/api/categories/")) &&
-        !url.includes("all=true")
+        ((method === "get" &&
+          (url.includes("/api/products/") ||
+            url.includes("/api/categories/") ||
+            url.includes("/api/reviews/")) &&
+          !url.includes("all=true")) ||
+          (method === "post" && url.includes("/api/reviews/")))
       ) {
         originalRequest._retry = true;
         delete originalRequest.headers?.Authorization;
