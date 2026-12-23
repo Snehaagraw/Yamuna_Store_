@@ -1,5 +1,10 @@
 import axios from "axios";
-import { clearCatalogCache } from "../utils/catalogCache";
+import {
+  clearCatalogCache,
+  emitCatalogUpdate,
+  setCachedCategories,
+  setCachedProducts,
+} from "../utils/catalogCache";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
@@ -71,8 +76,9 @@ api.interceptors.request.use(
     const isCatalogGet = isPublicCatalogUrl(url, method);
 
     // Route public storefront catalog GETs through same-origin Cloudflare Edge Cache
-    if (isCatalogGet && isProdEdgeHost()) {
+    if (isCatalogGet && isProdEdgeHost() && !config._directFallback) {
       config.baseURL = "";
+      config.timeout = config.timeout && config.timeout < 12000 ? config.timeout : 10000;
     }
 
     // Preserve any explicitly set Authorization header
@@ -157,6 +163,38 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+function triggerBackgroundDirectSync(url) {
+  if (typeof window === "undefined" || !isProdEdgeHost() || !API_BASE_URL) return;
+  if (!API_BASE_URL.startsWith("http")) return;
+
+  const isProducts = url === "/api/products/" || url === "/api/products";
+  const isCategories = url === "/api/categories/" || url === "/api/categories";
+  if (!isProducts && !isCategories) return;
+
+  const type = isProducts ? "products" : "categories";
+  const throttleKey = `ys_bg_sync_${type}`;
+  try {
+    const lastSync = Number(sessionStorage.getItem(throttleKey) || 0);
+    if (Date.now() - lastSync < 120000) return;
+    sessionStorage.setItem(throttleKey, String(Date.now()));
+  } catch {
+    // ignore storage errors
+  }
+
+  axios
+    .get(`${API_BASE_URL}${url}`, { timeout: 25000 })
+    .then((res) => {
+      if (Array.isArray(res.data) && res.data.length > 0) {
+        if (isProducts) setCachedProducts(res.data);
+        else setCachedCategories(res.data);
+        emitCatalogUpdate(type, res.data);
+      }
+    })
+    .catch(() => {
+      // keep fast snapshot/KV data without disturbing user
+    });
+}
+
 api.interceptors.response.use(
   (response) => {
     const method = (response.config?.method || "get").toLowerCase();
@@ -167,6 +205,15 @@ api.interceptors.response.use(
     ) {
       clearStorefrontCachesAndRevalidateEdge();
     }
+
+    const cacheTag = String(response.headers?.["x-ys-cache"] || "").toUpperCase();
+    if (
+      method === "get" &&
+      (cacheTag === "SNAPSHOT" || cacheTag === "KV-FALLBACK") &&
+      isPublicCatalogUrl(url, method)
+    ) {
+      triggerBackgroundDirectSync(url);
+    }
     return response;
   },
   async (error) => {
@@ -174,6 +221,23 @@ api.interceptors.response.use(
     const status = error.response?.status;
     const method = (originalRequest.method || "get").toLowerCase();
     const url = originalRequest.url || "";
+
+    // If Cloudflare Edge returned 5xx/timeout, try direct backend origin once before failing
+    if (
+      isPublicCatalogUrl(url, method) &&
+      isProdEdgeHost() &&
+      originalRequest.baseURL === "" &&
+      !originalRequest._directFallback &&
+      (!error.response || status >= 500)
+    ) {
+      originalRequest._directFallback = true;
+      originalRequest.baseURL = API_BASE_URL;
+      originalRequest.timeout = 22000;
+      if (originalRequest.headers?.Authorization) {
+        delete originalRequest.headers.Authorization;
+      }
+      return api(originalRequest);
+    }
 
     // Polite retry on transient cold-start / 429 / 503 errors for public catalog GETs
     const isTransientCatalogFailure =

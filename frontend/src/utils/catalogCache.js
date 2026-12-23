@@ -153,3 +153,19 @@ export function clearCatalogCache() {
     // ignore
   }
 }
+
+export function emitCatalogUpdate(type, data) {
+  if (typeof window === "undefined" || !Array.isArray(data) || data.length === 0) return;
+  window.dispatchEvent(new CustomEvent("ys:catalog-updated", { detail: { type, data } }));
+}
+
+export function subscribeCatalogUpdate(type, onData) {
+  if (typeof window === "undefined") return () => {};
+  const handler = (event) => {
+    if (event?.detail?.type === type && Array.isArray(event.detail.data)) {
+      onData(event.detail.data);
+    }
+  };
+  window.addEventListener("ys:catalog-updated", handler);
+  return () => window.removeEventListener("ys:catalog-updated", handler);
+}

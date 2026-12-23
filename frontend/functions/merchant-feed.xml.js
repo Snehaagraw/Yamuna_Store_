@@ -306,7 +306,9 @@ export async function onRequest(context) {
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+  const timer = setTimeout(() => controller.abort(), 12000);
+  let products = null;
+  let feedSource = "origin";
 
   try {
     const res = await fetch(PRODUCTS_API_URL, {
@@ -315,39 +317,50 @@ export async function onRequest(context) {
     });
     clearTimeout(timer);
 
-    if (!res.ok) {
-      return new Response("Upstream product catalog temporarily unavailable", {
-        status: 503,
-        headers: {
-          "Retry-After": "30",
-          "Cache-Control": "no-store",
-        },
-      });
+    if (res.ok && (res.headers.get("content-type") || "").includes("application/json")) {
+      const parsed = await res.json();
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        products = parsed;
+      }
     }
-
-    const products = await res.json();
-    if (!Array.isArray(products) || products.length === 0) {
-      return new Response("Product catalog empty or warming up", {
-        status: 503,
-        headers: {
-          "Retry-After": "30",
-          "Cache-Control": "no-store",
-        },
-      });
-    }
-
-    const xmlBody = buildMerchantFeedXml(products);
-    return new Response(method === "HEAD" ? null : xmlBody, {
-      status: 200,
-      headers: {
-        "Content-Type": "application/xml; charset=utf-8",
-        "Cache-Control": "public, max-age=1800, s-maxage=3600",
-        "X-Feed-Items": String(products.length),
-      },
-    });
   } catch {
     clearTimeout(timer);
-    return new Response("Upstream product catalog timeout", {
+  }
+
+  if (!products && context.env?.CATALOG_KV) {
+    try {
+      const kvRaw = await context.env.CATALOG_KV.get("catalog:v1:products:all");
+      if (kvRaw) {
+        const kvParsed = JSON.parse(kvRaw);
+        const list = kvParsed?.body ? JSON.parse(kvParsed.body) : null;
+        if (Array.isArray(list) && list.length > 0) {
+          products = list;
+          feedSource = "kv";
+        }
+      }
+    } catch {
+      // ignore KV error
+    }
+  }
+
+  if (!products && context.env?.ASSETS) {
+    try {
+      const snapUrl = new URL("/fallback-catalog/products.json", context.request.url);
+      const snapRes = await context.env.ASSETS.fetch(new Request(snapUrl.toString()));
+      if (snapRes.ok) {
+        const snapList = await snapRes.json();
+        if (Array.isArray(snapList) && snapList.length > 0) {
+          products = snapList;
+          feedSource = "snapshot";
+        }
+      }
+    } catch {
+      // ignore snapshot error
+    }
+  }
+
+  if (!products) {
+    return new Response("Upstream product catalog temporarily unavailable", {
       status: 503,
       headers: {
         "Retry-After": "30",
@@ -355,4 +368,15 @@ export async function onRequest(context) {
       },
     });
   }
+
+  const xmlBody = buildMerchantFeedXml(products);
+  return new Response(method === "HEAD" ? null : xmlBody, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "public, max-age=1800, s-maxage=3600",
+      "X-Feed-Items": String(products.length),
+      "X-Feed-Source": feedSource,
+    },
+  });
 }

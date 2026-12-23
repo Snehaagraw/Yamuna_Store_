@@ -13,6 +13,7 @@ import {
   setCachedCategories,
   setCachedProducts,
   sortProductsNewest,
+  subscribeCatalogUpdate,
 } from "../../utils/catalogCache";
 
 import "./Collections.css";
@@ -215,8 +216,12 @@ function Collections() {
     };
 
     fetchCategories();
+    const unsubCats = subscribeCatalogUpdate("categories", (data) => {
+      if (isMounted) setCategories(data);
+    });
     return () => {
       isMounted = false;
+      unsubCats();
     };
   }, []);
 
@@ -250,8 +255,15 @@ function Collections() {
     };
 
     fetchProducts();
+    const unsubProds = subscribeCatalogUpdate("products", (data) => {
+      if (isMounted) {
+        setProducts(data);
+        setLoading(false);
+      }
+    });
     return () => {
       isMounted = false;
+      unsubProds();
     };
   }, []);
 

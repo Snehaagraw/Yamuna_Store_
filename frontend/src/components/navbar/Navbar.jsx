@@ -4,7 +4,11 @@ import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../api/client";
 import { BrandLogo } from "../common/BrandLogo";
-import { getCachedCategories, setCachedCategories } from "../../utils/catalogCache";
+import {
+  getCachedCategories,
+  setCachedCategories,
+  subscribeCatalogUpdate,
+} from "../../utils/catalogCache";
 
 const ANNOUNCEMENTS = [
   "॥ राधे राधे ॥ · ROOTED IN SRI VRINDAVAN DHAM",
@@ -106,8 +110,12 @@ function Navbar() {
       }
     };
     fetchNavbarCategories();
+    const unsubCats = subscribeCatalogUpdate("categories", (data) => {
+      if (isMounted) setCategories(data);
+    });
     return () => {
       isMounted = false;
+      unsubCats();
     };
   }, []);
 

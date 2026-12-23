@@ -9,6 +9,7 @@ import {
   getProductPrimaryImage,
   setCachedProducts,
   sortProductsNewest,
+  subscribeCatalogUpdate,
 } from "../../utils/catalogCache";
 
 const NEW_ARRIVALS_LIMIT = 8;
@@ -39,8 +40,12 @@ function NewArrivalsSection() {
     };
 
     loadLatest();
+    const unsubProds = subscribeCatalogUpdate("products", (data) => {
+      if (isMounted) setAllProducts(data);
+    });
     return () => {
       isMounted = false;
+      unsubProds();
     };
   }, []);
 

@@ -9,6 +9,7 @@ import {
   setCachedCategories,
   setCachedProducts,
   sortProductsNewest,
+  subscribeCatalogUpdate,
 } from "../../utils/catalogCache";
 
 const QUICK_STORY_SPECS = [
@@ -184,8 +185,16 @@ function CollectionsSection() {
     };
 
     fetchCollectionsAndRecentMedia();
+    const unsubCats = subscribeCatalogUpdate("categories", (data) => {
+      if (isMounted) setCategories(data);
+    });
+    const unsubProds = subscribeCatalogUpdate("products", (data) => {
+      if (isMounted) setProducts(data);
+    });
     return () => {
       isMounted = false;
+      unsubCats();
+      unsubProds();
     };
   }, []);
 
