@@ -79,6 +79,14 @@ api.interceptors.request.use(
     if (isCatalogGet && isProdEdgeHost() && !config._directFallback) {
       config.baseURL = "";
       config.timeout = config.timeout && config.timeout < 12000 ? config.timeout : 10000;
+    } else if (
+      (typeof window !== "undefined" && window.location.pathname.startsWith("/admin")) ||
+      url.includes("/api/ping")
+    ) {
+      // Admin & wake-up calls talk directly to Render, which can take ~35-45s on free-tier cold start
+      if (!config.timeout || config.timeout === 26000) {
+        config.timeout = 55000;
+      }
     }
 
     // Preserve any explicitly set Authorization header
@@ -239,16 +247,24 @@ api.interceptors.response.use(
       return api(originalRequest);
     }
 
-    // Polite retry on transient cold-start / 429 / 503 errors for public catalog GETs
-    const isTransientCatalogFailure =
-      isPublicCatalogUrl(url, method) &&
-      (!error.response || status === 429 || (status >= 500 && status <= 504));
+    // Polite retry on transient cold-start / 429 / 503 errors for public catalog GETs & Admin GETs
+    const isAdminRead =
+      method === "get" &&
+      typeof window !== "undefined" &&
+      window.location.pathname.startsWith("/admin");
+    const isTransientFailure =
+      (isPublicCatalogUrl(url, method) || isAdminRead) &&
+      (!error.response ||
+        error.code === "ECONNABORTED" ||
+        status === 429 ||
+        (status >= 500 && status <= 504));
 
-    if (isTransientCatalogFailure) {
+    if (isTransientFailure) {
       const retryCount = originalRequest._transientRetries || 0;
-      if (retryCount < 2) {
+      const maxRetries = isAdminRead ? 1 : 2;
+      if (retryCount < maxRetries) {
         originalRequest._transientRetries = retryCount + 1;
-        const delayMs = retryCount === 0 ? 1200 : 2500;
+        const delayMs = retryCount === 0 ? 1500 : 2500;
         await new Promise((r) => setTimeout(r, delayMs));
         return api(originalRequest);
       }

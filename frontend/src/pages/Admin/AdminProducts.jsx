@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import api from "../../api/client";
+import { optimizeCloudinaryUrl } from "../../utils/catalogCache";
 
 import "./AdminProducts.css";
 
@@ -87,8 +88,10 @@ function ProductImageCarousel({ product }) {
             key={image.id || index}
           >
             <img
-              src={image.image}
+              src={optimizeCloudinaryUrl(image.image, { width: 480 })}
               alt={`${product.name} ${index + 1}`}
+              loading="lazy"
+              decoding="async"
               draggable="false"
             />
           </div>
@@ -224,7 +227,9 @@ function AdminProducts({
       console.error(err);
 
       setError(
-        "Unable to load products. Please make sure the backend server is running."
+        err?.code === "ECONNABORTED" || !err?.response
+          ? "The server is taking a moment to wake up. Please tap Retry."
+          : "Unable to load products right now. Please tap Retry."
       );
     } finally {
       setLoading(false);
@@ -576,8 +581,22 @@ function AdminProducts({
         <div
           className="admin-products-error"
           role="alert"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
         >
-          <p>{error}</p>
+          <p style={{ margin: 0 }}>{error}</p>
+          <button
+            type="button"
+            className="admin-primary-button"
+            onClick={fetchProducts}
+          >
+            Retry
+          </button>
         </div>
       )}
 
