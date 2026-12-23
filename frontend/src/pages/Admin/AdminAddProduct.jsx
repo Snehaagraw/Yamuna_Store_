@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../api/client";
+import { compressImageForUpload } from "../../utils/catalogCache";
 
 import "./AdminAddProduct.css";
 
@@ -788,9 +789,12 @@ function AdminAddProduct({
       );
 
       /*
-       * Send newly-added images and their color mapping.
+       * Resize/compress oversized phone photos before sending so uploads finish fast.
        */
-      images.forEach((image) => {
+      const compressedImages = await Promise.all(
+        images.map((img) => compressImageForUpload(img))
+      );
+      compressedImages.forEach((image) => {
         data.append(
           "image_files",
           image

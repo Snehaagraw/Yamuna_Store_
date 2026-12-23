@@ -290,51 +290,79 @@ api.interceptors.response.use(
         return api(originalRequest);
       }
 
+      const authHeader = originalRequest?.headers?.Authorization || "";
+      const adminToken = localStorage.getItem("admin_access_token");
+      const adminRefresh = localStorage.getItem("admin_refresh_token");
+      const customerToken =
+        localStorage.getItem("yamuna_store_customer_token") ||
+        localStorage.getItem("customer_access_token");
       const customerRefresh =
         localStorage.getItem("yamuna_store_customer_refresh") ||
         localStorage.getItem("customer_refresh_token");
 
+      const isAdminAuthFailure =
+        (adminToken && authHeader.includes(adminToken)) ||
+        (typeof window !== "undefined" &&
+          window.location.pathname.startsWith("/admin") &&
+          Boolean(adminRefresh));
+
       if (
-        customerRefresh &&
         !originalRequest._retry &&
         !url.includes("/api/auth/token/refresh/") &&
         !url.includes("/api/auth/login") &&
         !url.includes("/api/auth/customer-login") &&
         !url.includes("/api/auth/register")
       ) {
-        try {
-          originalRequest._retry = true;
-          const refreshRes = await axios.post(
-            `${API_BASE_URL}/api/auth/token/refresh/`,
-            { refresh: customerRefresh }
-          );
-
-          if (refreshRes.data?.access) {
-            const newAccess = refreshRes.data.access;
-            localStorage.setItem("yamuna_store_customer_token", newAccess);
-            if (refreshRes.data.refresh) {
-              localStorage.setItem(
-                "yamuna_store_customer_refresh",
-                refreshRes.data.refresh
-              );
+        if (isAdminAuthFailure && adminRefresh) {
+          try {
+            originalRequest._retry = true;
+            const refreshRes = await axios.post(
+              `${API_BASE_URL}/api/auth/token/refresh/`,
+              { refresh: adminRefresh }
+            );
+            if (refreshRes.data?.access) {
+              const newAdminAccess = refreshRes.data.access;
+              localStorage.setItem("admin_access_token", newAdminAccess);
+              if (refreshRes.data.refresh) {
+                localStorage.setItem("admin_refresh_token", refreshRes.data.refresh);
+              }
+              originalRequest.headers = originalRequest.headers || {};
+              originalRequest.headers.Authorization = `Bearer ${newAdminAccess}`;
+              return api(originalRequest);
             }
-            originalRequest.headers = originalRequest.headers || {};
-            originalRequest.headers.Authorization = `Bearer ${newAccess}`;
-            return api(originalRequest);
+          } catch {
+            console.warn("Silent admin token refresh failed; session expired.");
           }
-        } catch {
-          console.warn("Silent token refresh failed; session expired.");
+        } else if (customerRefresh) {
+          try {
+            originalRequest._retry = true;
+            const refreshRes = await axios.post(
+              `${API_BASE_URL}/api/auth/token/refresh/`,
+              { refresh: customerRefresh }
+            );
+
+            if (refreshRes.data?.access) {
+              const newAccess = refreshRes.data.access;
+              localStorage.setItem("yamuna_store_customer_token", newAccess);
+              if (refreshRes.data.refresh) {
+                localStorage.setItem(
+                  "yamuna_store_customer_refresh",
+                  refreshRes.data.refresh
+                );
+              }
+              originalRequest.headers = originalRequest.headers || {};
+              originalRequest.headers.Authorization = `Bearer ${newAccess}`;
+              return api(originalRequest);
+            }
+          } catch {
+            console.warn("Silent token refresh failed; session expired.");
+          }
         }
       }
 
-      const authHeader = originalRequest?.headers?.Authorization || "";
-      const adminToken = localStorage.getItem("admin_access_token");
-      const customerToken =
-        localStorage.getItem("yamuna_store_customer_token") ||
-        localStorage.getItem("customer_access_token");
-
       if (adminToken && authHeader.includes(adminToken)) {
         localStorage.removeItem("admin_access_token");
+        localStorage.removeItem("admin_refresh_token");
       }
       if (customerToken && authHeader.includes(customerToken)) {
         localStorage.removeItem("yamuna_store_customer_token");

@@ -169,3 +169,63 @@ export function subscribeCatalogUpdate(type, onData) {
   window.addEventListener("ys:catalog-updated", handler);
   return () => window.removeEventListener("ys:catalog-updated", handler);
 }
+
+/**
+ * Resize and compress oversized phone camera photos in the browser before upload
+ * so Admin product creation completes in ~1-3s instead of timing out on raw MB uploads.
+ */
+export async function compressImageForUpload(
+  file,
+  { maxDimension = 1600, quality = 0.86, skipBelowBytes = 350 * 1024 } = {}
+) {
+  if (!file || typeof window === "undefined" || !file.type?.startsWith("image/")) {
+    return file;
+  }
+  if (file.size <= skipBelowBytes) {
+    return file;
+  }
+
+  try {
+    const imgUrl = URL.createObjectURL(file);
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = imgUrl;
+    });
+    URL.revokeObjectURL(imgUrl);
+
+    const srcW = img.naturalWidth || img.width;
+    const srcH = img.naturalHeight || img.height;
+    if (!srcW || !srcH) return file;
+
+    const scale = Math.min(1, maxDimension / Math.max(srcW, srcH));
+    const targetW = Math.max(1, Math.round(srcW * scale));
+    const targetH = Math.max(1, Math.round(srcH * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    const targetMime = file.type === "image/png" ? "image/png" : "image/webp";
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob((b) => resolve(b), targetMime, quality)
+    );
+
+    if (!blob || blob.size >= file.size) {
+      return file;
+    }
+
+    const baseName = (file.name || "product").replace(/\.[^.]+$/, "");
+    const ext = targetMime === "image/png" ? "png" : "webp";
+    return new File([blob], `${baseName}.${ext}`, {
+      type: targetMime,
+      lastModified: Date.now(),
+    });
+  } catch {
+    return file;
+  }
+}
