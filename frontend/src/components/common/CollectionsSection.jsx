@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../api/client";
+import collectionCardFrameArt from "../../assets/images/collectionCardFrameArt.webp";
 import {
   getCachedCategories,
   getCachedProducts,
@@ -211,7 +212,10 @@ function CollectionsSection() {
   const isColdLoading = loading && displayCollections.length === 0;
 
   return (
-    <section className="collections-section">
+    <section
+      className="collections-section"
+      style={{ "--collection-frame-art": `url(${collectionCardFrameArt})` }}
+    >
       <p className="sr-only" role="status">
         {isColdLoading ? "Loading latest Yamuna Store collections" : ""}
       </p>
