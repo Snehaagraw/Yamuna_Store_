@@ -7,37 +7,11 @@
   --skeleton-highlight: color-mix(in oklab, #faf5eb 94%, #c99846 6%);
   position: relative;
   z-index: 2;
-  padding: 68px 6vw 88px;
-  background: #faf5eb;
+  padding: 68px 6vw 84px;
+  background: linear-gradient(180deg, #faf5eb 0%, #f4ead6 100%);
   color: var(--text-primary);
   overflow: hidden;
   border-bottom: 1px solid var(--border-subtle);
-}
-
-.collections-wallpaper {
-  position: absolute;
-  inset: 0;
-  background-image: var(--collections-wallpaper);
-  background-size: 560px auto;
-  background-position: center top;
-  background-repeat: repeat;
-  opacity: 0.14;
-  filter: saturate(0.85) contrast(0.95);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.collections-wallpaper-veil {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse at 50% 45%,
-    rgba(250, 245, 235, 0.72) 0%,
-    rgba(248, 240, 224, 0.86) 65%,
-    rgba(245, 236, 220, 0.94) 100%
-  );
-  pointer-events: none;
-  z-index: 1;
 }
 
 .sr-only {
@@ -214,24 +188,19 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(215px, 278px));
   justify-content: center;
-  align-items: start;
+  align-items: stretch;
   gap: 24px;
 }
 
-/* Clean Architectural Portrait Cards + Floating Ivory Caption Strip (No curved/arch borders) */
+/* Clean Architectural Portrait Cards + Heritage Artwork Nameplate Plaque */
 .editorial-collection-card {
   position: relative;
   display: flex;
   flex-direction: column;
+  height: 100%;
   text-decoration: none;
   color: inherit;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (min-width: 960px) {
-  .editorial-collection-card:nth-child(even) {
-    margin-top: 22px;
-  }
 }
 
 .editorial-card-media {
@@ -242,7 +211,7 @@
   overflow: hidden;
   border-radius: 6px;
   background: #efe4cf;
-  border: 1px solid rgba(201, 152, 70, 0.55);
+  border: 1px solid rgba(201, 152, 70, 0.6);
   box-shadow: 0 12px 28px rgba(67, 11, 22, 0.12);
 }
 
@@ -260,16 +229,60 @@
 .editorial-card-caption {
   position: relative;
   z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 82px;
   margin: -30px 14px 0;
   padding: 13px 15px 14px;
-  background: rgba(255, 253, 249, 0.97);
-  border: 1px solid rgba(201, 152, 70, 0.5);
-  border-radius: 4px;
-  box-shadow: 0 10px 24px rgba(67, 11, 22, 0.1);
+  background: #f9f2e4;
+  border: 1.5px solid #c99846;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(67, 11, 22, 0.12);
   transition:
     transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.3s ease,
     box-shadow 0.3s ease;
+}
+
+.editorial-card-caption::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--caption-frame-art);
+  background-size: 260px auto;
+  background-position: center 42%;
+  opacity: 0.32;
+  filter: saturate(0.9) contrast(0.96);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.3s ease;
+}
+
+.editorial-card-caption::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(253, 249, 241, 0.72) 0%,
+    rgba(250, 243, 230, 0.8) 100%
+  );
+  box-shadow: inset 0 0 0 3px rgba(255, 253, 249, 0.45);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.editorial-collection-card:hover .editorial-card-caption::before {
+  opacity: 0.44;
+}
+
+.editorial-caption-meta,
+.editorial-caption-main {
+  position: relative;
+  z-index: 2;
 }
 
 .editorial-caption-meta {
@@ -281,29 +294,33 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--dark-gold);
-  margin-bottom: 5px;
+  color: #7c581e;
+  margin-bottom: 6px;
 }
 
 .editorial-caption-count {
   color: var(--maroon);
   letter-spacing: 0.06em;
+  font-weight: 800;
 }
 
 .editorial-caption-main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .editorial-card-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.2rem;
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.16rem);
   font-weight: 700;
   line-height: 1.2;
-  color: var(--maroon-dark);
+  color: #460b16;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .editorial-card-arrow {
