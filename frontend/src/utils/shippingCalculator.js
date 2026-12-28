@@ -376,3 +376,25 @@ export function calculateShipping({ items = [], country = "India", pincode = "" 
     itemWeightsBreakdown,
   };
 }
+
+export function getCarrierDefaultTrackingUrl(carrier = "") {
+  const c = String(carrier || "").toLowerCase();
+  if (c.includes("maruti")) return "https://shreemaruti.com/track-shipment/";
+  if (c.includes("dhl")) return "https://www.dhl.com/in-en/home/tracking.html";
+  if (c.includes("blue dart")) return "https://www.bluedart.com/tracking";
+  if (c.includes("dtdc")) return "https://www.dtdc.com/track-your-shipment/";
+  return "https://www.indiapost.gov.in/";
+}
+
+export function resolveTrackingUrl(savedUrl = "", carrier = "") {
+  const raw = String(savedUrl || "").trim();
+  if (
+    !raw ||
+    raw.includes("_layouts/15/dpt.cept.cptc/tracking.aspx") ||
+    raw.includes("shreemaruti.com/track-your-shipment") ||
+    raw.includes("dtdc.in/tracking.asp")
+  ) {
+    return getCarrierDefaultTrackingUrl(carrier);
+  }
+  return raw;
+}

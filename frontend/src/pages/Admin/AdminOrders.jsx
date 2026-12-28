@@ -1,6 +1,10 @@
 import { useState, useEffect } from "react";
 import api from "../../api/client";
 import { getPhoneDisplayInfo } from "../../constants/countries";
+import {
+  getCarrierDefaultTrackingUrl,
+  resolveTrackingUrl,
+} from "../../utils/shippingCalculator";
 import "./AdminOrders.css";
 
 const STATUS_OPTIONS = [
@@ -35,7 +39,7 @@ function AdminOrders() {
   const [shippingOrder, setShippingOrder] = useState(null);
   const [shippingCarrier, setShippingCarrier] = useState("India Post (Speed Post)");
   const [trackingNumber, setTrackingNumber] = useState("");
-  const [trackingUrl, setTrackingUrl] = useState("https://www.indiapost.gov.in/_layouts/15/dpt.cept.cptc/tracking.aspx");
+  const [trackingUrl, setTrackingUrl] = useState(getCarrierDefaultTrackingUrl("India Post (Speed Post)"));
   const [shippingLoading, setShippingLoading] = useState(false);
   const [shippedSuccessOrder, setShippedSuccessOrder] = useState(null);
 
@@ -43,15 +47,6 @@ function AdminOrders() {
   const [deliveryOrder, setDeliveryOrder] = useState(null);
   const [deliveryNotes, setDeliveryNotes] = useState("");
   const [deliveryLoading, setDeliveryLoading] = useState(false);
-
-  const getCarrierDefaultTrackingUrl = (carrier) => {
-    const c = (carrier || "").toLowerCase();
-    if (c.includes("maruti")) return "https://shreemaruti.com/track-your-shipment";
-    if (c.includes("dhl")) return "https://www.dhl.com/in-en/home/tracking.html";
-    if (c.includes("blue dart")) return "https://www.bluedart.com/tracking";
-    if (c.includes("dtdc")) return "https://www.dtdc.in/tracking.asp";
-    return "https://www.indiapost.gov.in/_layouts/15/dpt.cept.cptc/tracking.aspx";
-  };
 
   const handleCarrierChange = (newCarrier) => {
     setShippingCarrier(newCarrier);
@@ -64,7 +59,7 @@ function AdminOrders() {
     const formattedPhone = cleanPhone.startsWith("91") && cleanPhone.length > 10 ? cleanPhone : `91${cleanPhone.replace(/^0+/, "")}`;
     const carrierName = order.shipping_carrier || "India Post (Speed Post)";
     const trackNum = order.tracking_number || "Consignment generated";
-    const trackLink = order.tracking_url || getCarrierDefaultTrackingUrl(carrierName);
+    const trackLink = resolveTrackingUrl(order.tracking_url, carrierName);
 
     const msg = encodeURIComponent(
       `Hare Krishna ${order.customer_name}! 🙏\n\nYour order *${order.order_number}* from Yamuna Store Vrindavan has been dispatched via *${carrierName}*.\n\n📦 *Tracking / Consignment No:* ${trackNum}\n🔗 *Track Online:* ${trackLink}\n\nWe will ensure safe and auspicious delivery to your address. Feel free to message us if you need any assistance!`
@@ -189,7 +184,7 @@ function AdminOrders() {
         const carrier = order.shipping_carrier || "India Post (Speed Post)";
         setShippingCarrier(carrier);
         setTrackingNumber(order.tracking_number || "");
-        setTrackingUrl(order.tracking_url || getCarrierDefaultTrackingUrl(carrier));
+        setTrackingUrl(resolveTrackingUrl(order.tracking_url, carrier));
         return;
       }
     }
@@ -672,13 +667,13 @@ function AdminOrders() {
                           </div>
                           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                             <a
-                              href={order.tracking_url || "https://www.indiapost.gov.in/_layouts/15/dpt.cept.cptc/tracking.aspx"}
+                              href={resolveTrackingUrl(order.tracking_url, order.shipping_carrier)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="admin-tracking-link-btn"
-                              title="Open India Post live consignment tracking"
+                              title="Open live consignment tracking"
                             >
-                              Track on India Post ↗
+                              Track on {order.shipping_carrier || "India Post"} ↗
                             </a>
                             <a
                               href={getTrackingWhatsAppUrl(order)}
@@ -907,7 +902,7 @@ function AdminOrders() {
                       )}
                       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "6px" }}>
                         <a
-                          href={selectedOrder.tracking_url || getCarrierDefaultTrackingUrl(selectedOrder.shipping_carrier)}
+                          href={resolveTrackingUrl(selectedOrder.tracking_url, selectedOrder.shipping_carrier)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="admin-tracking-link-btn"
@@ -936,7 +931,7 @@ function AdminOrders() {
                           const carrier = selectedOrder.shipping_carrier || "India Post (Speed Post)";
                           setShippingCarrier(carrier);
                           setTrackingNumber("");
-                          setTrackingUrl(selectedOrder.tracking_url || getCarrierDefaultTrackingUrl(carrier));
+                          setTrackingUrl(resolveTrackingUrl(selectedOrder.tracking_url, carrier));
                         }}
                       >
                         📦 Add Tracking / Waybill

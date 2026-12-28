@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import { COUNTRIES, getCountryByName, splitPhoneAndDialCode } from "../../constants/countries";
+import { resolveTrackingUrl } from "../../utils/shippingCalculator";
 import Navbar from "../../components/navbar/Navbar";
 import Footer from "../../components/footer/Footer";
 import { BrandEmblem } from "../../components/common/BrandLogo";
@@ -581,14 +582,7 @@ function CustomerAccount() {
 
                             <div className="tracking-action-bar">
                               <a
-                                href={
-                                  order.tracking_url ||
-                                  (order.shipping_carrier?.toLowerCase().includes("maruti")
-                                    ? "https://shreemaruti.com/track-your-shipment"
-                                    : order.shipping_carrier?.toLowerCase().includes("dhl")
-                                    ? "https://www.dhl.com/in-en/home/tracking.html"
-                                    : "https://www.indiapost.gov.in/_layouts/15/dpt.cept.cptc/tracking.aspx")
-                                }
+                                href={resolveTrackingUrl(order.tracking_url, order.shipping_carrier)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="tracking-track-portal-btn"

@@ -392,15 +392,15 @@ class OrderViewSet(viewsets.ModelViewSet):
         if tracking_num and not self.request.data.get("tracking_url"):
             carrier = (self.request.data.get("shipping_carrier") or instance.shipping_carrier or "").lower()
             if "maruti" in carrier:
-                extra_fields["tracking_url"] = "https://shreemaruti.com/track-your-shipment"
+                extra_fields["tracking_url"] = "https://shreemaruti.com/track-shipment/"
             elif "india post" in carrier:
-                extra_fields["tracking_url"] = "https://www.indiapost.gov.in/_layouts/15/dpt.cept.cptc/tracking.aspx"
+                extra_fields["tracking_url"] = "https://www.indiapost.gov.in/"
             elif "dhl" in carrier:
                 extra_fields["tracking_url"] = "https://www.dhl.com/in-en/home/tracking.html"
             elif "blue dart" in carrier:
                 extra_fields["tracking_url"] = "https://www.bluedart.com/tracking"
             elif "dtdc" in carrier:
-                extra_fields["tracking_url"] = "https://www.dtdc.in/tracking.asp"
+                extra_fields["tracking_url"] = "https://www.dtdc.com/track-your-shipment/"
 
         serializer.save(**extra_fields)
 
