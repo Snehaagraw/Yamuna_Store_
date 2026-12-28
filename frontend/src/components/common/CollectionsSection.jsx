@@ -56,51 +56,21 @@ const QUICK_STORY_SPECS = [
   },
 ];
 
-const MAX_DISPLAY_SLOTS = 4;
+const SHOWCASE_TABS = [
+  { key: "curated", label: "Curated Flagship" },
+  { key: "women", label: "Women's Attire" },
+  { key: "men", label: "Men's Attire" },
+  { key: "accessories", label: "Accessories" },
+];
 
-function HaveliCornerOrnament({ side }) {
-  return (
-    <svg
-      className={`haveli-corner-ornament is-${side}`}
-      viewBox="0 0 64 64"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M6 52C6 28 24 10 48 6"
-        stroke="#c99846"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        opacity="0.72"
-      />
-      <path
-        d="M12 38C12 22 23 11 39 11"
-        stroke="#c99846"
-        strokeWidth="1.1"
-        strokeLinecap="round"
-        opacity="0.55"
-      />
-      <path
-        d="M13 13C18 13 22 17 22 22C17 22 13 18 13 13Z"
-        fill="#c99846"
-        opacity="0.55"
-      />
-      <path
-        d="M27 8C30 9.5 31 12.5 29.5 15C26.5 13.5 25.5 10.5 27 8Z"
-        fill="#5e1322"
-        opacity="0.35"
-      />
-      <path
-        d="M8 27C10.5 25.5 13.5 26.5 15 29.5C12.5 31 9.5 30 8 27Z"
-        fill="#5e1322"
-        opacity="0.35"
-      />
-      <circle cx="9" cy="9" r="2.2" fill="#c99846" opacity="0.78" />
-      <circle cx="19" cy="9" r="1.3" fill="#c99846" opacity="0.58" />
-      <circle cx="9" cy="19" r="1.3" fill="#c99846" opacity="0.58" />
-    </svg>
-  );
-}
+const SECTION_LABELS = {
+  women: "Women's",
+  men: "Men's",
+  kids: "Kids'",
+  accessories: "Unisex",
+};
+
+const MAX_DISPLAY_SLOTS = 4;
 
 const PRIORITY_ORDER = [
   "gopi dress",
@@ -110,8 +80,16 @@ const PRIORITY_ORDER = [
   "anarkali",
   "kurta",
   "bead-bags",
+  "yogi pants",
   "bags",
+  "dupatta-harinam chadar",
 ];
+
+// Symmetric 3-cusp Vrindavan Jharokha arch (matching 300x380 viewBox + normalized clipPath)
+const JHAROKHA_PX_PATH =
+  "M 8 372 L 8 126 C 8 92 30 74 52 74 C 60 44 92 32 114 38 C 124 22 140 16 150 8 C 160 16 176 22 186 38 C 208 32 240 44 248 74 C 270 74 292 92 292 126 L 292 372 Z";
+const JHAROKHA_CLIP_PATH =
+  "M 0.02667 0.97895 L 0.02667 0.33158 C 0.02667 0.24211 0.10000 0.19474 0.17333 0.19474 C 0.20000 0.11579 0.30667 0.08421 0.38000 0.10000 C 0.41333 0.05789 0.46667 0.04211 0.50000 0.02105 C 0.53333 0.04211 0.58667 0.05789 0.62000 0.10000 C 0.69333 0.08421 0.80000 0.11579 0.82667 0.19474 C 0.90000 0.19474 0.97333 0.24211 0.97333 0.33158 L 0.97333 0.97895 Z";
 
 const getProductCatName = (product) =>
   (typeof product?.category === "string"
@@ -155,10 +133,15 @@ const resolveQuickStories = (categories = [], newestProducts = []) =>
     };
   });
 
-const resolveFlagshipCollections = (categories = [], newestProducts = []) => {
+const resolveShowcaseCollections = (categories = [], newestProducts = [], activeTab = "curated") => {
   if (!Array.isArray(categories) || categories.length === 0) return [];
 
-  const sorted = [...categories].sort((a, b) => {
+  const filtered =
+    activeTab === "curated"
+      ? categories
+      : categories.filter((c) => (c?.section || "women").toLowerCase().trim() === activeTab);
+
+  const sorted = [...filtered].sort((a, b) => {
     const nameA = (a?.name || "").toLowerCase().trim();
     const nameB = (b?.name || "").toLowerCase().trim();
     const indexA = PRIORITY_ORDER.indexOf(nameA);
@@ -170,26 +153,29 @@ const resolveFlagshipCollections = (categories = [], newestProducts = []) => {
   });
 
   return sorted
-    .slice(0, MAX_DISPLAY_SLOTS)
     .map((cat) => {
       const catKey = (cat?.name || "").toLowerCase().trim();
-      const latestProduct = newestProducts.find(
-        (p) => getProductCatName(p) === catKey && getProductPrimaryImage(p)
-      );
-      const rawImage = getProductPrimaryImage(latestProduct) || cat?.image || "";
+      const matchingProducts = newestProducts.filter((p) => getProductCatName(p) === catKey);
+      const latestWithImage = matchingProducts.find((p) => Boolean(getProductPrimaryImage(p)));
+      const rawImage = getProductPrimaryImage(latestWithImage) || cat?.image || "";
+      const secKey = (cat?.section || "women").toLowerCase().trim();
       return {
         id: cat.id,
         title: cat.name,
         category: cat.name,
+        sectionLabel: SECTION_LABELS[secKey] || "Atelier",
+        count: matchingProducts.length || Number(cat.product_count || 0),
         image: optimizeCloudinaryUrl(rawImage, { width: 600 }),
       };
     })
-    .filter((item) => Boolean(item.image));
+    .filter((item) => Boolean(item.image) && (activeTab !== "curated" || item.count > 0))
+    .slice(0, MAX_DISPLAY_SLOTS);
 };
 
 function CollectionsSection() {
   const [categories, setCategories] = useState(() => getCachedCategories());
   const [products, setProducts] = useState(() => getCachedProducts());
+  const [activeTab, setActiveTab] = useState("curated");
   const [loading, setLoading] = useState(
     () => getCachedCategories().length === 0 && getCachedProducts().length === 0
   );
@@ -248,14 +234,23 @@ function CollectionsSection() {
     [categories, newestProducts]
   );
   const displayCollections = useMemo(
-    () => resolveFlagshipCollections(categories, newestProducts),
-    [categories, newestProducts]
+    () => resolveShowcaseCollections(categories, newestProducts, activeTab),
+    [categories, newestProducts, activeTab]
   );
 
   const isColdLoading = loading && displayCollections.length === 0;
 
   return (
     <section className="collections-section">
+      {/* Reusable Jharokha arch clipPath for unobstructed cusped niche framing */}
+      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+        <defs>
+          <clipPath id="ys-jharokha-clip" clipPathUnits="objectBoundingBox">
+            <path d={JHAROKHA_CLIP_PATH} />
+          </clipPath>
+        </defs>
+      </svg>
+
       <p className="sr-only" role="status">
         {isColdLoading ? "Loading latest Yamuna Store collections" : ""}
       </p>
@@ -312,6 +307,22 @@ function CollectionsSection() {
         </Link>
       </div>
 
+      {/* Interactive Wardrobe Tabs */}
+      <div className="collections-showcase-tabs" role="tablist" aria-label="Filter showcase by collection">
+        {SHOWCASE_TABS.map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.key}
+            className={`collections-tab-pill ${activeTab === tab.key ? "is-active" : ""}`}
+            onClick={() => setActiveTab(tab.key)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {isColdLoading ? (
         <div
           className="collection-grid"
@@ -320,8 +331,11 @@ function CollectionsSection() {
         >
           {Array.from({ length: MAX_DISPLAY_SLOTS }).map((_, idx) => (
             <div className="collection-card haveli-portal-card is-skeleton" key={idx}>
-              <div className="haveli-portal-inner">
+              <div className="jharokha-stage">
                 <div className="collection-portal-skeleton shimmer" />
+              </div>
+              <div className="collection-card-plate">
+                <div className="collection-plate-skel shimmer" />
               </div>
             </div>
           ))}
@@ -332,12 +346,10 @@ function CollectionsSection() {
             <Link
               to={`/collections?category=${encodeURIComponent(collection.category)}`}
               className="collection-card haveli-portal-card"
-              key={collection.category}
+              key={`${activeTab}-${collection.category}`}
             >
-              <HaveliCornerOrnament side="left" />
-              <HaveliCornerOrnament side="right" />
-              <div className="haveli-portal-inner">
-                <div className="haveli-portal-arch">
+              <div className="jharokha-stage">
+                <div className="jharokha-media-clip">
                   <img
                     src={collection.image}
                     alt={collection.title}
@@ -345,14 +357,49 @@ function CollectionsSection() {
                     loading="lazy"
                     decoding="async"
                   />
-                  <div className="haveli-portal-scrim" aria-hidden="true" />
                 </div>
 
-                <div className="collection-card-content">
-                  <span className="collection-card-number">0{index + 1}</span>
-                  <h3 className="collection-card-title">{collection.title}</h3>
-                  <span className="collection-card-arrow">Explore →</span>
+                {/* Crisp double maroon & gold pointed cusped Jharokha outline */}
+                <svg
+                  className="jharokha-frame-overlay"
+                  viewBox="0 0 300 380"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d={JHAROKHA_PX_PATH}
+                    fill="none"
+                    stroke="#c99846"
+                    strokeWidth="4.2"
+                    opacity="0.45"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <path
+                    d={JHAROKHA_PX_PATH}
+                    fill="none"
+                    stroke="#5e1322"
+                    strokeWidth="2"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <circle cx="150" cy="8" r="3.2" fill="#c99846" stroke="#5e1322" strokeWidth="1.1" />
+                  <circle cx="30" cy="28" r="2" fill="#c99846" opacity="0.65" />
+                  <circle cx="270" cy="28" r="2" fill="#c99846" opacity="0.65" />
+                </svg>
+              </div>
+
+              <div className="collection-card-plate">
+                <div className="collection-plate-meta">
+                  <span>0{index + 1} · {collection.sectionLabel}</span>
+                  {collection.count > 0 && (
+                    <span className="collection-plate-count">
+                      {collection.count} {collection.count === 1 ? "Piece" : "Pieces"}
+                    </span>
+                  )}
                 </div>
+                <h3 className="collection-card-title">{collection.title}</h3>
+                <span className="collection-card-explore">
+                  Explore Collection <span aria-hidden="true">→</span>
+                </span>
               </div>
             </Link>
           ))}
