@@ -1,5 +1,5 @@
 /* =========================================================
-   COLLECTIONS SECTION — HAVELI TEMPLE PORTAL MATTE CARDS
+   COLLECTIONS SECTION — EDITORIAL LOOKBOOK + DIMMED HERITAGE BACKDROP
    ========================================================= */
 
 .collections-section {
@@ -7,11 +7,37 @@
   --skeleton-highlight: color-mix(in oklab, #faf5eb 94%, #c99846 6%);
   position: relative;
   z-index: 2;
-  padding: 68px 6vw 82px;
-  background: linear-gradient(180deg, #faf5eb 0%, #f5ecdc 100%);
+  padding: 68px 6vw 88px;
+  background: #faf5eb;
   color: var(--text-primary);
   overflow: hidden;
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.collections-wallpaper {
+  position: absolute;
+  inset: 0;
+  background-image: var(--collections-wallpaper);
+  background-size: 560px auto;
+  background-position: center top;
+  background-repeat: repeat;
+  opacity: 0.14;
+  filter: saturate(0.85) contrast(0.95);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.collections-wallpaper-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(250, 245, 235, 0.72) 0%,
+    rgba(248, 240, 224, 0.86) 65%,
+    rgba(245, 236, 220, 0.94) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
 }
 
 .sr-only {
@@ -26,7 +52,7 @@
   border: 0;
 }
 
-.collection-card.is-skeleton {
+.editorial-collection-card.is-skeleton {
   pointer-events: none;
 }
 
@@ -45,7 +71,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .collection-portal-skeleton.shimmer,
-  .mobile-story-strip.is-skeleton .mobile-story-skeleton-fill {
+  .mobile-story-strip.is-skeleton .mobile-story-skeleton-fill,
+  .collection-plate-skel.shimmer {
     background-image: linear-gradient(
       110deg,
       transparent 20%,
@@ -156,7 +183,7 @@
   padding: 8px 18px;
   border-radius: 999px;
   border: 1px solid rgba(201, 152, 70, 0.55);
-  background: rgba(255, 253, 249, 0.85);
+  background: rgba(255, 253, 249, 0.92);
   color: var(--maroon);
   font-size: 0.74rem;
   font-weight: 700;
@@ -187,97 +214,70 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(215px, 278px));
   justify-content: center;
-  gap: 22px;
+  align-items: start;
+  gap: 24px;
 }
 
-/* Pointed Cusped Vrindavan Jharokha Card + Clean Ivory Editorial Nameplate */
-.collection-card.haveli-portal-card {
+/* Clean Architectural Portrait Cards + Floating Ivory Caption Strip (No curved/arch borders) */
+.editorial-collection-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 12px 12px 14px;
-  background: #fffdf9;
-  border: 1.5px solid #c99846;
-  border-radius: 16px;
-  overflow: hidden;
   text-decoration: none;
-  box-shadow:
-    0 10px 26px rgba(67, 11, 22, 0.08),
-    inset 0 0 0 3px #fffdf9,
-    inset 0 0 0 4px rgba(94, 19, 34, 0.14);
-  transition:
-    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.35s ease,
-    border-color 0.35s ease;
+  color: inherit;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.jharokha-stage {
+@media (min-width: 960px) {
+  .editorial-collection-card:nth-child(even) {
+    margin-top: 22px;
+  }
+}
+
+.editorial-card-media {
   position: relative;
   flex: 0 0 auto;
   width: 100%;
-  aspect-ratio: 300 / 380;
-  background: linear-gradient(180deg, rgba(250, 245, 235, 0.65) 0%, #fffdf9 100%);
-}
-
-.jharokha-media-clip {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  clip-path: url(#ys-jharokha-clip);
+  aspect-ratio: 3 / 4;
   overflow: hidden;
-  background: #f3ead8;
+  border-radius: 6px;
+  background: #efe4cf;
+  border: 1px solid rgba(201, 152, 70, 0.55);
+  box-shadow: 0 12px 28px rgba(67, 11, 22, 0.12);
 }
 
-.jharokha-frame-overlay {
+.editorial-card-image {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 3;
-}
-
-.collection-card-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 15%;
   display: block;
-  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.collection-card.haveli-portal-card:hover {
-  transform: translateY(-6px);
-  border-color: var(--maroon);
-  box-shadow:
-    0 18px 38px rgba(94, 19, 34, 0.16),
-    inset 0 0 0 3px #faf5eb,
-    inset 0 0 0 4px rgba(201, 152, 70, 0.6);
+.editorial-card-caption {
+  position: relative;
+  z-index: 2;
+  margin: -30px 14px 0;
+  padding: 13px 15px 14px;
+  background: rgba(255, 253, 249, 0.97);
+  border: 1px solid rgba(201, 152, 70, 0.5);
+  border-radius: 4px;
+  box-shadow: 0 10px 24px rgba(67, 11, 22, 0.1);
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
-.collection-card.haveli-portal-card:hover .collection-card-image {
-  transform: scale(1.06);
-}
-
-.collection-card-plate {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-  padding: 12px 6px 2px;
-  text-align: center;
-  border-top: 1px solid rgba(201, 152, 70, 0.28);
-  margin-top: 6px;
-}
-
-.collection-plate-meta {
-  width: 100%;
+.editorial-caption-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -285,49 +285,70 @@
   margin-bottom: 5px;
 }
 
-.collection-plate-count {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(94, 19, 34, 0.07);
+.editorial-caption-count {
   color: var(--maroon);
   letter-spacing: 0.06em;
 }
 
-.collection-card-title {
-  margin: 0 0 8px;
+.editorial-caption-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.editorial-card-title {
+  margin: 0;
   font-family: var(--font-display);
-  font-size: 1.24rem;
+  font-size: 1.2rem;
   font-weight: 700;
   line-height: 1.2;
   color: var(--maroon-dark);
 }
 
-.collection-card-explore {
-  margin-top: auto;
+.editorial-card-arrow {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(201, 152, 70, 0.65);
+  justify-content: center;
+  border: 1px solid rgba(201, 152, 70, 0.6);
   background: #faf5eb;
-  font-size: 0.67rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--maroon);
-  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
 }
 
-.collection-card.haveli-portal-card:hover .collection-card-explore {
+.editorial-collection-card:hover {
+  transform: translateY(-6px);
+}
+
+.editorial-collection-card:hover .editorial-card-image {
+  transform: scale(1.06);
+}
+
+.editorial-collection-card:hover .editorial-card-caption {
+  border-color: var(--maroon);
+  box-shadow: 0 16px 32px rgba(94, 19, 34, 0.15);
+}
+
+.editorial-collection-card:hover .editorial-card-arrow {
   background: var(--maroon);
   border-color: var(--gold);
   color: #faf5eb;
+  transform: translateX(2px);
 }
 
 .collection-plate-skel {
   height: 44px;
-  border-radius: 8px;
+  border-radius: 6px;
   background-color: var(--skeleton-tone);
 }
 
@@ -337,7 +358,7 @@
 
 @media (max-width: 1080px) {
   .collection-grid {
-    gap: 16px;
+    gap: 18px;
   }
 }
 
@@ -347,6 +368,8 @@
   }
 
   .mobile-story-strip {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: flex-start;
     gap: 14px;
@@ -455,7 +478,7 @@
     display: none;
   }
 
-  .collection-card.haveli-portal-card {
+  .editorial-collection-card {
     flex: 0 0 68vw;
     max-width: 260px;
     scroll-snap-align: start;

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../api/client";
+import collectionBackdropArt from "../../assets/images/collectionCardFrameArt.webp";
 import {
   getCachedCategories,
   getCachedProducts,
@@ -84,12 +85,6 @@ const PRIORITY_ORDER = [
   "bags",
   "dupatta-harinam chadar",
 ];
-
-// Symmetric 3-cusp Vrindavan Jharokha arch (matching 300x380 viewBox + normalized clipPath)
-const JHAROKHA_PX_PATH =
-  "M 8 372 L 8 126 C 8 92 30 74 52 74 C 60 44 92 32 114 38 C 124 22 140 16 150 8 C 160 16 176 22 186 38 C 208 32 240 44 248 74 C 270 74 292 92 292 126 L 292 372 Z";
-const JHAROKHA_CLIP_PATH =
-  "M 0.02667 0.97895 L 0.02667 0.33158 C 0.02667 0.24211 0.10000 0.19474 0.17333 0.19474 C 0.20000 0.11579 0.30667 0.08421 0.38000 0.10000 C 0.41333 0.05789 0.46667 0.04211 0.50000 0.02105 C 0.53333 0.04211 0.58667 0.05789 0.62000 0.10000 C 0.69333 0.08421 0.80000 0.11579 0.82667 0.19474 C 0.90000 0.19474 0.97333 0.24211 0.97333 0.33158 L 0.97333 0.97895 Z";
 
 const getProductCatName = (product) =>
   (typeof product?.category === "string"
@@ -241,15 +236,12 @@ function CollectionsSection() {
   const isColdLoading = loading && displayCollections.length === 0;
 
   return (
-    <section className="collections-section">
-      {/* Reusable Jharokha arch clipPath for unobstructed cusped niche framing */}
-      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
-        <defs>
-          <clipPath id="ys-jharokha-clip" clipPathUnits="objectBoundingBox">
-            <path d={JHAROKHA_CLIP_PATH} />
-          </clipPath>
-        </defs>
-      </svg>
+    <section
+      className="collections-section"
+      style={{ "--collections-wallpaper": `url(${collectionBackdropArt})` }}
+    >
+      <div className="collections-wallpaper" aria-hidden="true" />
+      <div className="collections-wallpaper-veil" aria-hidden="true" />
 
       <p className="sr-only" role="status">
         {isColdLoading ? "Loading latest Yamuna Store collections" : ""}
@@ -330,11 +322,11 @@ function CollectionsSection() {
           aria-hidden="true"
         >
           {Array.from({ length: MAX_DISPLAY_SLOTS }).map((_, idx) => (
-            <div className="collection-card haveli-portal-card is-skeleton" key={idx}>
-              <div className="jharokha-stage">
+            <div className="editorial-collection-card is-skeleton" key={idx}>
+              <div className="editorial-card-media">
                 <div className="collection-portal-skeleton shimmer" />
               </div>
-              <div className="collection-card-plate">
+              <div className="editorial-card-caption">
                 <div className="collection-plate-skel shimmer" />
               </div>
             </div>
@@ -345,61 +337,33 @@ function CollectionsSection() {
           {displayCollections.map((collection, index) => (
             <Link
               to={`/collections?category=${encodeURIComponent(collection.category)}`}
-              className="collection-card haveli-portal-card"
+              className="editorial-collection-card"
               key={`${activeTab}-${collection.category}`}
             >
-              <div className="jharokha-stage">
-                <div className="jharokha-media-clip">
-                  <img
-                    src={collection.image}
-                    alt={collection.title}
-                    className="collection-card-image"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-
-                {/* Crisp double maroon & gold pointed cusped Jharokha outline */}
-                <svg
-                  className="jharokha-frame-overlay"
-                  viewBox="0 0 300 380"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d={JHAROKHA_PX_PATH}
-                    fill="none"
-                    stroke="#c99846"
-                    strokeWidth="4.2"
-                    opacity="0.45"
-                    vectorEffect="non-scaling-stroke"
-                  />
-                  <path
-                    d={JHAROKHA_PX_PATH}
-                    fill="none"
-                    stroke="#5e1322"
-                    strokeWidth="2"
-                    vectorEffect="non-scaling-stroke"
-                  />
-                  <circle cx="150" cy="8" r="3.2" fill="#c99846" stroke="#5e1322" strokeWidth="1.1" />
-                  <circle cx="30" cy="28" r="2" fill="#c99846" opacity="0.65" />
-                  <circle cx="270" cy="28" r="2" fill="#c99846" opacity="0.65" />
-                </svg>
+              <div className="editorial-card-media">
+                <img
+                  src={collection.image}
+                  alt={collection.title}
+                  className="editorial-card-image"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
 
-              <div className="collection-card-plate">
-                <div className="collection-plate-meta">
+              <div className="editorial-card-caption">
+                <div className="editorial-caption-meta">
                   <span>0{index + 1} · {collection.sectionLabel}</span>
                   {collection.count > 0 && (
-                    <span className="collection-plate-count">
+                    <span className="editorial-caption-count">
                       {collection.count} {collection.count === 1 ? "Piece" : "Pieces"}
                     </span>
                   )}
                 </div>
-                <h3 className="collection-card-title">{collection.title}</h3>
-                <span className="collection-card-explore">
-                  Explore Collection <span aria-hidden="true">→</span>
-                </span>
+
+                <div className="editorial-caption-main">
+                  <h3 className="editorial-card-title">{collection.title}</h3>
+                  <span className="editorial-card-arrow" aria-hidden="true">→</span>
+                </div>
               </div>
             </Link>
           ))}
