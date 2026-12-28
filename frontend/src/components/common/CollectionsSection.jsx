@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../api/client";
-import collectionCardFrameArt from "../../assets/images/collectionCardFrameArt.webp";
 import {
   getCachedCategories,
   getCachedProducts,
@@ -58,6 +57,50 @@ const QUICK_STORY_SPECS = [
 ];
 
 const MAX_DISPLAY_SLOTS = 4;
+
+function HaveliCornerOrnament({ side }) {
+  return (
+    <svg
+      className={`haveli-corner-ornament is-${side}`}
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M6 52C6 28 24 10 48 6"
+        stroke="#c99846"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        opacity="0.72"
+      />
+      <path
+        d="M12 38C12 22 23 11 39 11"
+        stroke="#c99846"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+      <path
+        d="M13 13C18 13 22 17 22 22C17 22 13 18 13 13Z"
+        fill="#c99846"
+        opacity="0.55"
+      />
+      <path
+        d="M27 8C30 9.5 31 12.5 29.5 15C26.5 13.5 25.5 10.5 27 8Z"
+        fill="#5e1322"
+        opacity="0.35"
+      />
+      <path
+        d="M8 27C10.5 25.5 13.5 26.5 15 29.5C12.5 31 9.5 30 8 27Z"
+        fill="#5e1322"
+        opacity="0.35"
+      />
+      <circle cx="9" cy="9" r="2.2" fill="#c99846" opacity="0.78" />
+      <circle cx="19" cy="9" r="1.3" fill="#c99846" opacity="0.58" />
+      <circle cx="9" cy="19" r="1.3" fill="#c99846" opacity="0.58" />
+    </svg>
+  );
+}
 
 const PRIORITY_ORDER = [
   "gopi dress",
@@ -212,10 +255,7 @@ function CollectionsSection() {
   const isColdLoading = loading && displayCollections.length === 0;
 
   return (
-    <section
-      className="collections-section"
-      style={{ "--collection-frame-art": `url(${collectionCardFrameArt})` }}
-    >
+    <section className="collections-section">
       <p className="sr-only" role="status">
         {isColdLoading ? "Loading latest Yamuna Store collections" : ""}
       </p>
@@ -294,6 +334,8 @@ function CollectionsSection() {
               className="collection-card haveli-portal-card"
               key={collection.category}
             >
+              <HaveliCornerOrnament side="left" />
+              <HaveliCornerOrnament side="right" />
               <div className="haveli-portal-inner">
                 <div className="haveli-portal-arch">
                   <img
