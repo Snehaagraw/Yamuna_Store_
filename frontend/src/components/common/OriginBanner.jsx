@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { DiamondDivider } from "./BrandLogo";
+import { DiamondDivider, YamunaWaveDivider } from "./BrandLogo";
 
 function OriginBanner() {
   return (
@@ -29,6 +29,7 @@ function OriginBanner() {
           Read our story <span>→</span>
         </Link>
       </div>
+      <YamunaWaveDivider seam flip color="rgba(201, 152, 70, 0.45)" />
     </section>
   );
 }

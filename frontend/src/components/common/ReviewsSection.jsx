@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import api from "../../api/client";
+import { YamunaWaveDivider } from "./BrandLogo";
 import "../../styles/reviewsSection.css";
 
 function ReviewsSection() {
@@ -365,6 +366,7 @@ function ReviewsSection() {
           </div>,
           document.body
         )}
+      <YamunaWaveDivider seam color="rgba(201, 152, 70, 0.45)" />
     </section>
   );
 }

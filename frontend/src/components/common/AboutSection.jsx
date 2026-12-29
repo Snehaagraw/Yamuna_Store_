@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { DiamondDivider } from "./BrandLogo";
+import { DiamondDivider, YamunaWaveDivider } from "./BrandLogo";
 import palaceArchArt from "../../assets/images/vrindavanPalaceArch.webp";
 
 function AboutSection() {
@@ -43,6 +43,7 @@ function AboutSection() {
           </p>
         </div>
       </div>
+      <YamunaWaveDivider seam color="rgba(201, 152, 70, 0.45)" />
     </section>
   );
 }

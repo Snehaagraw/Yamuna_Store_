@@ -4,9 +4,8 @@
 
 .origin-banner-section {
   position: relative;
-  padding: 58px 6vw;
+  padding: 58px 6vw 62px;
   background: linear-gradient(180deg, #faf5eb 0%, #f4ead9 100%);
-  border-bottom: 1px solid rgba(201, 152, 70, 0.35);
   text-align: center;
 }
 

@@ -11,7 +11,6 @@
   background: linear-gradient(180deg, #faf5eb 0%, #f4ead6 100%);
   color: var(--text-primary);
   overflow: hidden;
-  border-bottom: 1px solid var(--border-subtle);
 }
 
 .sr-only {

@@ -180,10 +180,14 @@ export function BrandLogo({
   );
 }
 
-export function YamunaWaveDivider({ flip = false, color = "rgba(201, 152, 70, 0.35)" }) {
+export function YamunaWaveDivider({
+  flip = false,
+  seam = false,
+  color = "rgba(201, 152, 70, 0.42)",
+}) {
   return (
     <div
-      className="yamuna-wave-divider"
+      className={`yamuna-wave-divider${seam ? " is-seam" : ""}`}
       aria-hidden="true"
       style={{
         width: "100%",

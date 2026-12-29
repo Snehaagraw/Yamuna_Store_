@@ -8,7 +8,6 @@
   padding: 82px 6vw 90px;
   background: var(--cream);
   color: var(--text-primary);
-  border-bottom: 1px solid var(--border-light);
 }
 
 .reviews-container {

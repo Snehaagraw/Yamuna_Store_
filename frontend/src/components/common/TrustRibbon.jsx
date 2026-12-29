@@ -1,3 +1,4 @@
+import { YamunaWaveDivider } from "./BrandLogo";
 import "../../styles/trustRibbon.css";
 
 const TRUST_PILLARS = [
@@ -84,6 +85,7 @@ function TrustRibbon() {
           })}
         </div>
       </div>
+      <YamunaWaveDivider seam flip color="rgba(201, 152, 70, 0.45)" />
     </section>
   );
 }

@@ -25,3 +25,12 @@
   color: var(--text-primary);
   color-scheme: light dark;
 }
+
+.yamuna-wave-divider.is-seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  pointer-events: none;
+}

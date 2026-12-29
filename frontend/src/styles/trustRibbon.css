@@ -7,9 +7,7 @@
   z-index: 10;
   background: linear-gradient(180deg, #f5ecdd 0%, #faf5eb 100%);
   color: var(--text-primary);
-  padding: 58px 5vw;
-  border-top: 1px solid var(--border-light);
-  border-bottom: 1px solid var(--border-light);
+  padding: 58px 5vw 64px;
 }
 
 .trust-ribbon-container {

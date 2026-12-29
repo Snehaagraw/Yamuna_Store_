@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../api/client";
 import ProductCard from "./ProductCard";
-import { DiamondDivider } from "../common/BrandLogo";
+import { DiamondDivider, YamunaWaveDivider } from "../common/BrandLogo";
 import palaceArchArt from "../../assets/images/vrindavanPalaceArch.webp";
 import {
   getCachedProducts,
@@ -152,6 +152,7 @@ function NewArrivalsSection() {
           </Link>
         </div>
       </div>
+      <YamunaWaveDivider seam flip color="rgba(231, 200, 136, 0.68)" />
     </section>
   );
 }

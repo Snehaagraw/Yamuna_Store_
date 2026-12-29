@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../api/client";
+import { YamunaWaveDivider } from "./BrandLogo";
 import {
   getCachedCategories,
   getCachedProducts,
@@ -362,6 +363,7 @@ function CollectionsSection() {
           ))}
         </div>
       )}
+      <YamunaWaveDivider seam color="rgba(201, 152, 70, 0.45)" />
     </section>
   );
 }
