@@ -4,8 +4,8 @@
 
 .currency-floating-widget {
   position: fixed;
-  bottom: 28px;
-  right: 28px;
+  bottom: 24px;
+  right: 24px;
   z-index: 1000;
   user-select: none;
 }
@@ -338,25 +338,30 @@
 
 @media (max-width: 600px) {
   .currency-floating-widget {
-    bottom: 20px;
-    right: 16px;
+    bottom: 14px;
+    right: 12px;
   }
 
   .currency-floating-trigger {
-    padding: 7px 13px;
-    gap: 7px;
+    padding: 6px 11px;
+    gap: 5px;
+    min-height: 38px;
   }
 
   .floating-flag {
-    font-size: 17px;
+    font-size: 15px;
   }
 
   .floating-curr-info strong {
     font-size: 11px;
   }
 
+  .floating-curr-info small {
+    font-size: 11px;
+  }
+
   .currency-modal-card {
-    width: min(300px, calc(100vw - 32px));
+    width: min(300px, calc(100vw - 24px));
     max-height: 440px;
   }
 }

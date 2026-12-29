@@ -107,7 +107,7 @@
 }
 
 .auth-toggle-btn {
-  padding: 11px 16px;
+  padding: 11px 12px;
   border: none;
   background: transparent;
   color: #374151;
@@ -118,6 +118,7 @@
   font-weight: 700;
   border-radius: 6px;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.25s ease;
 }
 
@@ -290,6 +291,12 @@
 
   .customer-auth-card {
     padding: 30px 20px;
+  }
+
+  .auth-toggle-btn {
+    padding: 10px 8px;
+    font-size: 11px;
+    letter-spacing: 0.05em;
   }
 
   .auth-field input {

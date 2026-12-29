@@ -351,7 +351,10 @@ function CustomerAuth() {
               </p>
 
               <div className="auth-footer-help">
-                <Link to="/help">Need help with sizing or orders? Visit Help & FAQ</Link>
+                <Link to="/help">
+                  Need help with sizing or orders? Visit{" "}
+                  <span style={{ whiteSpace: "nowrap" }}>Help &amp; FAQ</span>
+                </Link>
               </div>
             </div>
           </div>

@@ -446,7 +446,11 @@
 }
 
 .contact-email-link {
-  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 13px;
   font-weight: 600;
   color: #fef08a;
   text-decoration: none;

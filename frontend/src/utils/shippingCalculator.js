@@ -32,14 +32,15 @@ export function parseWeightInGrams(weightInput, fallbackCategory = "") {
   if (typeof weightInput === "string" && weightInput.trim()) {
     const raw = weightInput.trim().toLowerCase();
 
-    // Check for "kg" or "kilo"
-    if (raw.includes("kg") || raw.includes("kilo")) {
-      const match = raw.match(/([\d.]+)/);
-      if (match) {
-        const val = parseFloat(match[1]);
-        if (!isNaN(val) && val > 0) {
-          return Math.round(val * 1000);
-        }
+    // Handle "kg" / "kilo" optionally combined with trailing grams (e.g. "1kg 200g")
+    const kgMatch = raw.match(/(?:^|[^a-z])([\d.]+)\s*(?:kilograms?|kilos?|kg)/);
+    if (kgMatch) {
+      const kgVal = parseFloat(kgMatch[1]);
+      if (!isNaN(kgVal) && kgVal > 0) {
+        const remainder = raw.replace(kgMatch[0], " ");
+        const gMatch = remainder.match(/([\d.]+)\s*(?:grams?|gms?|gm|g)\b/);
+        const extraGrams = gMatch ? parseFloat(gMatch[1]) || 0 : 0;
+        return Math.round(kgVal * 1000 + extraGrams);
       }
     }
 

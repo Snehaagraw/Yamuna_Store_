@@ -1,0 +1,55 @@
+/* =========================================================
+   FLOATING WHATSAPP SUPPORT BUTTON (BOTTOM-RIGHT CLUSTER)
+   ========================================================= */
+
+.ys-floating-whatsapp {
+  position: fixed;
+  right: 24px;
+  bottom: 22px;
+  z-index: 950;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #128c7e;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(18, 140, 126, 0.34),
+    0 0 0 2px rgba(250, 245, 235, 0.92);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ys-floating-whatsapp:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 12px 28px rgba(18, 140, 126, 0.42),
+    0 0 0 2px #ffffff;
+}
+
+/* Stack neatly above the Currency widget on Collections & Product pages */
+.ys-floating-whatsapp.with-currency {
+  bottom: 76px;
+  right: 24px;
+}
+
+@media (max-width: 600px) {
+  .ys-floating-whatsapp {
+    right: 12px;
+    bottom: 14px;
+    width: 38px;
+    height: 38px;
+    box-shadow: 0 6px 18px rgba(18, 140, 126, 0.3),
+      0 0 0 1.5px rgba(250, 245, 235, 0.92);
+  }
+
+  .ys-floating-whatsapp svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* Place compactly beside the Currency pill to keep vertical footprint minimal */
+  .ys-floating-whatsapp.with-currency {
+    bottom: 14px;
+    right: 108px;
+  }
+}

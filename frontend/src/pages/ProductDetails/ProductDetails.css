@@ -893,6 +893,29 @@
   margin: 0;
 }
 
+.product-desc-intro {
+  margin-bottom: 12px !important;
+}
+
+.product-desc-bullets {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: disc;
+}
+
+.product-desc-bullets li {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #374151;
+}
+
+.product-desc-bullets li::marker {
+  color: var(--maroon);
+}
+
 .tab-specs-list {
   display: flex;
   flex-direction: column;
@@ -1039,6 +1062,10 @@
 
   .product-quick-specs-grid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .product-quick-specs-grid .spec-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .product-trust-grid {

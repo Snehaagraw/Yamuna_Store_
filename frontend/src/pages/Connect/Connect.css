@@ -5,7 +5,7 @@
 .connect-page-wrap {
   position: relative;
   min-height: 100vh;
-  padding: 30px 16px 50px;
+  padding: 30px 16px 84px;
   background: #fdfaf7;
   color: #111827;
   display: flex;
@@ -417,9 +417,17 @@
    RESPONSIVE DESIGN (NARROW PHONES)
    ========================================================= */
 
+@media (max-width: 520px) {
+  .tile-text small {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
 @media (max-width: 420px) {
   .connect-page-wrap {
-    padding: 16px 12px 40px;
+    padding: 16px 12px 76px;
   }
 
   .connect-header-card {

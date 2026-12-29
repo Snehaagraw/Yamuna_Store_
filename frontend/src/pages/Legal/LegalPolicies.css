@@ -61,7 +61,7 @@
 
 /* Policy Tabs Bar */
 .legal-tabs-wrapper {
-  max-width: 1000px;
+  max-width: 1120px;
   margin: -25px auto 40px;
   padding: 0 20px;
   position: relative;
@@ -72,9 +72,9 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 6px;
   background: #ffffff;
-  padding: 10px;
+  padding: 8px 10px;
   border-radius: 50px;
   border: 1px solid rgba(114, 38, 63, 0.16);
   box-shadow: 0 10px 30px rgba(114, 38, 63, 0.08);
@@ -83,16 +83,17 @@
 .legal-tab-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
+  gap: 6px;
+  padding: 10px 15px;
   background: transparent;
   border: none;
   border-radius: 30px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: #374151;
   cursor: pointer;
   transition: all 0.25s ease;
@@ -330,16 +331,27 @@
 /* Responsive */
 @media (max-width: 768px) {
   .legal-tabs-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 8px;
     border-radius: 16px;
   }
 
   .legal-tab-btn {
-    padding: 8px 14px;
-    font-size: 10.5px;
+    width: 100%;
+    justify-content: center;
+    padding: 9px 10px;
+    font-size: 11px;
+    border-radius: 12px;
+  }
+
+  .legal-tab-btn:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .policy-card {
-    padding: 28px 20px;
+    padding: 26px 18px;
   }
 
   .contact-details-grid {

@@ -1033,10 +1033,54 @@ function ProductDetails() {
                 <div className="product-tabs-body">
                   {activeTab === "description" && (
                     <div className="tab-pane-content">
-                      <p>
-                        {product.description ||
-                          "Thoughtfully created for darshan, temple visits, festive celebrations, and devotional contemplation."}
-                      </p>
+                      {(() => {
+                        const rawDesc =
+                          product.description ||
+                          "Thoughtfully created for darshan, temple visits, festive celebrations, and devotional contemplation.";
+                        const hasDashBullets =
+                          /(?:^|\n)\s*[-•]\s*/.test(rawDesc) ||
+                          (rawDesc.match(/(?:^|\s)-[A-Za-z0-9₹%]/g) || []).length >= 2;
+
+                        if (!hasDashBullets) {
+                          return <p style={{ whiteSpace: "pre-line" }}>{rawDesc}</p>;
+                        }
+
+                        const normalized = rawDesc
+                          .replace(/\r\n/g, "\n")
+                          .replace(/\s+(?=-[A-Za-z0-9₹%])/g, "\n");
+                        const lines = normalized
+                          .split("\n")
+                          .map((l) => l.trim())
+                          .filter(Boolean);
+
+                        const introLines = [];
+                        const bullets = [];
+                        for (const line of lines) {
+                          if (/^[-•]/.test(line)) {
+                            const cleaned = line.replace(/^[-•]\s*/, "").trim();
+                            if (cleaned) bullets.push(cleaned);
+                          } else if (bullets.length === 0) {
+                            introLines.push(line);
+                          } else {
+                            bullets.push(line);
+                          }
+                        }
+
+                        return (
+                          <>
+                            {introLines.length > 0 && (
+                              <p className="product-desc-intro">{introLines.join(" ")}</p>
+                            )}
+                            {bullets.length > 0 && (
+                              <ul className="product-desc-bullets">
+                                {bullets.map((item, idx) => (
+                                  <li key={idx}>{item}</li>
+                                ))}
+                              </ul>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                   )}
 

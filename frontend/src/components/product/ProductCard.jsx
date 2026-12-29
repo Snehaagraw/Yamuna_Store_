@@ -188,6 +188,18 @@ function ProductCard({ product, onClick }) {
           </div>
         )}
 
+        {/* Subtle Corner Status Badges */}
+        {((isNewCollection && !isOutOfStock) || (isBestSeller && !isOutOfStock)) && (
+          <div className="product-card-badges">
+            {isNewCollection && !isOutOfStock && (
+              <span className="product-badge-pill is-new">New</span>
+            )}
+            {isBestSeller && !isOutOfStock && (
+              <span className="product-badge-pill is-bestseller">Best Seller</span>
+            )}
+          </div>
+        )}
+
         {/* Quick Details Hover CTA */}
         <div className="product-card-cta" aria-hidden="true">
           <span>{isOutOfStock ? "View Item" : "View Details →"}</span>
@@ -197,23 +209,11 @@ function ProductCard({ product, onClick }) {
       <div className="product-info">
         <div className="product-meta-row">
           {categoryName && (
-            <p className="product-category">{categoryName}</p>
+            <p className="product-category" title={categoryName}>{categoryName}</p>
           )}
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "4px", flexWrap: "wrap", justifyContent: "flex-end" }}>
-            {isNewCollection && !isOutOfStock && (
-              <span className="product-fabric-tag" style={{ background: "rgba(114, 38, 63, 0.08)", color: "var(--maroon)", fontWeight: 700 }}>
-                New
-              </span>
-            )}
-            {isBestSeller && !isOutOfStock && (
-              <span className="product-fabric-tag" style={{ background: "#fef3c7", color: "#92400e", fontWeight: 700 }}>
-                Best Seller
-              </span>
-            )}
-            {product.fabric && (
-              <span className="product-fabric-tag">{product.fabric}</span>
-            )}
-          </div>
+          {product.fabric && (
+            <span className="product-fabric-tag">{product.fabric}</span>
+          )}
         </div>
 
         <h3 className="product-name" title={product.name}>
