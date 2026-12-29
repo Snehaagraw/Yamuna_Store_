@@ -6,7 +6,7 @@
   position: relative;
   overflow: hidden;
   padding: 36px 5vw 46px;
-  background-color: #3d0913;
+  background-color: #460b16;
 }
 
 .new-arrivals-backdrop {
@@ -16,8 +16,8 @@
   background-size: 420px auto;
   background-position: center top;
   background-repeat: repeat-x;
-  opacity: 0.46;
-  filter: sepia(0.35) hue-rotate(-45deg) saturate(1.15) brightness(0.88) contrast(1.06);
+  opacity: 0.26;
+  filter: sepia(0.55) hue-rotate(-50deg) saturate(1.25) brightness(0.68) contrast(1.06);
   pointer-events: none;
 }
 
@@ -26,9 +26,9 @@
   inset: 0;
   background: radial-gradient(
     ellipse at center,
-    rgba(94, 19, 34, 0.42) 0%,
-    rgba(68, 11, 22, 0.62) 70%,
-    rgba(46, 6, 14, 0.76) 100%
+    rgba(94, 19, 34, 0.78) 0%,
+    rgba(70, 11, 22, 0.9) 70%,
+    rgba(52, 7, 16, 0.95) 100%
   );
   pointer-events: none;
 }
